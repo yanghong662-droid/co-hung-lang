@@ -1321,6 +1321,7 @@
               <option value="tests">📝 Test học phần</option>
               <option value="mocks">🧩 Đề thi mô phỏng</option>
               <option value="listens">🎧 Luyện nghe</option>
+              <option value="tc">📗 Trung cấp</option>
             </select>
             <select id="teacher-progress-class-filter" class="text-sm font-semibold px-3 py-2 rounded-lg border" style="border-color:var(--border); background:var(--surface-alt); color:var(--ink);">
               <option value="">Tất cả lớp</option>
@@ -1486,6 +1487,9 @@
           <label class="perm-check-label" style="padding:0.35rem 0.6rem; font-size:0.75rem;"><input type="checkbox" class="admin-grant-listen" data-listen="nguam"> Ngữ âm</label>
           <label class="perm-check-label" style="padding:0.35rem 0.6rem; font-size:0.75rem;"><input type="checkbox" class="admin-grant-listen" data-listen="nghesocap"> Nghe sc</label>
           <label class="perm-check-label" style="padding:0.35rem 0.6rem; font-size:0.75rem;"><input type="checkbox" id="admin-grant-listen-all"><b>Tất cả</b></label>
+          <span class="text-xs font-bold" style="color:var(--accent);">Trung cấp:</span>
+          <label class="perm-check-label" style="padding:0.35rem 0.6rem; font-size:0.75rem;"><input type="checkbox" class="admin-grant-listen-tc" data-listen="tc1"> TC1</label>
+          <label class="perm-check-label" style="padding:0.35rem 0.6rem; font-size:0.75rem;"><input type="checkbox" class="admin-grant-listen-tc" data-listen="tc2"> TC2</label>
           <button type="submit" class="px-5 py-2.5 rounded-xl font-bold text-sm text-white shrink-0 sm:ml-auto" style="background:var(--jade);">Lưu</button>
         </div>
       </form>
@@ -1546,6 +1550,9 @@
               <label class="perm-check-label" style="padding:0.35rem 0.6rem; font-size:0.75rem;"><input type="checkbox" class="admin-bulk-listen" data-listen="nguam"> Ngữ âm</label>
               <label class="perm-check-label" style="padding:0.35rem 0.6rem; font-size:0.75rem;"><input type="checkbox" class="admin-bulk-listen" data-listen="nghesocap"> Nghe sc</label>
               <label class="perm-check-label" style="padding:0.35rem 0.6rem; font-size:0.75rem;"><input type="checkbox" id="admin-bulk-listen-all"><b>Tất cả</b></label>
+              <span class="text-xs font-bold" style="color:var(--accent);">Trung cấp:</span>
+              <label class="perm-check-label" style="padding:0.35rem 0.6rem; font-size:0.75rem;"><input type="checkbox" class="admin-bulk-listen-tc" data-listen="tc1"> TC1</label>
+              <label class="perm-check-label" style="padding:0.35rem 0.6rem; font-size:0.75rem;"><input type="checkbox" class="admin-bulk-listen-tc" data-listen="tc2"> TC2</label>
               <button type="button" id="btn-admin-bulk-grant" class="px-5 py-2.5 rounded-xl font-bold text-sm text-white shrink-0 sm:ml-auto" style="background:var(--jade);">Cấp quyền cả lớp</button>
             </div>
           </div>
@@ -14263,7 +14270,19 @@ const LESSONS = [
     });
     return out;
   }
-  function getDashboardLessons() { return getAllLessons().concat(getTestPseudoLessons()).concat(getListenPseudoLessons()); }
+  // Các bài Trung cấp (TC1/TC2 - 发展汉语) — id "__tc__<id bài>", dùng cho Dashboard → Tiến độ → "Trung cấp".
+  function getTcPseudoLessons() {
+    var out = [];
+    try {
+      Object.keys(TC_LESSONS).forEach(function (book) {
+        TC_LESSONS[book].forEach(function (l) {
+          out.push({ id: "__tc__" + l.id, title: "📗 " + book.toUpperCase() + " · 第" + l.no + "课 " + l.title, program: "tc", level: "", tcBook: book, isTest: true, isTc: true, isReview: false });
+        });
+      });
+    } catch (e) {}
+    return out;
+  }
+  function getDashboardLessons() { return getAllLessons().concat(getTestPseudoLessons()).concat(getListenPseudoLessons()).concat(getTcPseudoLessons()); }
 
   const state = { program: null, lesson: null, deckIndex: 0 };
 
@@ -17340,7 +17359,7 @@ const LESSONS = [
   const TC_LESSONS = {
     tc1: [
       {
-        id: "tc1-1", no: 1, title: "北京的四季", meaning: "Bốn mùa Bắc Kinh",
+        id: "tc1-1", no: 1, title: "北京的四季", meaning: "Bốn mùa Bắc Kinh", audio: "assets/audio/tc1-1/baidoc.mp3",
         intro: "Bài văn của nữ nhà văn Hoa ngữ nổi tiếng Lâm Hải Âm (林海音), tên gốc 《苦念北平》. Tuổi thơ của tác giả trải qua ở Bắc Kinh xưa — tác phẩm tiêu biểu: 《城南旧事》.",
         reading: [
           { zh: "永远不能忘记的是北京，因为我在那里住得太久了，仿佛树生了根一样。从童年到少女又到妇人，一半的人生都是在那里度过的。我是多么熟悉那里的每个季节啊！", vi: "Nơi tôi mãi mãi không thể quên là Bắc Kinh, vì tôi đã sống ở đó quá lâu, như thể cây đã bén rễ. Từ thuở ấu thơ đến thiếu nữ rồi thành người phụ nữ, nửa cuộc đời tôi đã trải qua ở đó. Tôi thân thuộc biết bao với từng mùa nơi ấy!" },
@@ -17407,30 +17426,21 @@ const LESSONS = [
           { type: "select", title: "Bài 3. Chọn từ thích hợp điền vào chỗ trống.",
             bank: ["不知", "属于", "来不及", "熟悉", "假如", "看", "拿"],
             items: [["我刚来到这里，对这儿不太（___）。", ["熟悉"]], ["咱们比赛，（___）谁先爬上那个最高的山头！", ["看"]], ["这是我送给你的礼物，现在它就（___）你了。", ["属于"]], ["快上课了，（___）吃早饭了，快走吧！", ["来不及"]], ["他要是知道你来了，（___）得多高兴呢！", ["不知"]], ["这个月大家都很忙，就（___）我来说吧，星期天都不能休息。", ["拿"]], ["（___）明天不下雨，咱们就去爬山吧。", ["假如"]]] },
-          { type: "write", title: "Bài 4. Dùng từ trong ngoặc viết lại câu (thay phần in đậm).",
+          { type: "write", title: "Bài 4. Dùng từ trong ngoặc viết lại câu (thay phần in đậm) — cô chấm.",
             items: [["永远<b>不能忘记</b>的是故乡。（难忘）", "最难忘的是故乡。"], ["我<b>小时候</b>是在农村度过的。（童年）", "我的童年是在农村度过的。"], ["我们<b>比一比</b>谁跑得快。（看）", "我们比一比，看谁跑得快。"], ["还有十五分钟，我们<b>没有时间</b>吃饭了。（来不及）", "还有十五分钟，我们来不及吃饭了。"], ["我在那儿住过很多年，<b>比较了解</b>那儿的情况。（熟悉）", "我在那儿住过很多年，比较熟悉那儿的情况。"], ["那家商场<b>全</b>年都不休息。（一）", "那家商场一年都不休息。"]] },
-          { type: "write", title: "Bài 5. Dùng từ cho sẵn hoàn thành câu.",
+          { type: "write", title: "Bài 5. Dùng từ cho sẵn hoàn thành câu — cô chấm.",
             items: [["两种方法都试一试，________。（看　更好）", "两种方法都试一试，看哪种方法更好。"], ["他的那辆自行车骑了二十多年了，________。（旧　不成样子）", "……，已经旧得不成样子了。"], ["明天是新年，________。（把……打扫得……）", "明天是新年，我们把房间打扫得干干净净吧。"], ["我还不太习惯北京的生活，________。（拿……来说吧）", "……，就拿吃饭来说吧，我还吃不惯这里的菜。"]] },
-          { type: "write", title: "Bài 6. Dùng từ cho sẵn hoàn thành hội thoại.",
+          { type: "write", title: "Bài 6. Dùng từ cho sẵn hoàn thành hội thoại — cô chấm.",
             items: [["A：爸爸，这个电子词典，我现在可以用吗？<br>B：当然，________。（属于）", "当然，它现在属于你了。"], ["A：你们班亚洲同学多吗？<br>B：________。（大部分）", "挺多的，我们班大部分同学都是亚洲人。"], ["A：毕业以后你想做什么工作？<br>B：________，我想做和中国有关的工作。（假如）", "假如有机会，我想做和中国有关的工作。"], ["A：________？（来得及／来不及）<br>B：别着急，还有半个小时呢，来得及。", "现在去机场还来得及吗？"], ["A：________？（度过）<br>B：我从出生到上大学一直在上海。", "你的童年是在哪儿度过的？"], ["A：你把照片放在哪儿了？<br>B：________。（夹）", "我把照片夹在书里了。"]] },
-          { type: "table", title: "Bài 7. Dựa vào bài khóa, điền vào bảng “北京的四季”.",
-            cols: ["春天", "夏天", "秋天", "冬天"],
-            rows: [
-              ["难忘的活动", ["爬西山；看花儿", null, null, null], [null, "喝茉莉花茶、看书、听蝉叫；雨后看红墙绿瓦，去北海划船", "吃涮肉、烤肉；郊游看红叶，把红叶夹在书里", "擦冰鞋、等北海结冰去滑冰；在屋里吃“心儿里美”"]],
-              ["难忘的事物", ["美丽的花儿（牡丹、芍药）；大风", "暴雨", null, null], [null, null, "水果（枣、葡萄、梨）；“涮”“烤”招牌；西山红叶", "大雪；冰鞋；“心儿里美”"]],
-              ["季节特点", ["美丽而短暂", null, "很长", null], [null, "黄昏安静；暴雨后空气格外清新", null, "寒冷、下大雪，屋里温暖"]],
-            ] },
-          { type: "select", passage: true, title: "Bài 8. Đọc đoạn văn “故乡的味道”, chọn từ điền vào chỗ trống (có từ dùng nhiều lần).",
+          { type: "select", passage: true, title: "Bài 7. Đọc đoạn văn “故乡的味道”, chọn từ điền vào chỗ trống (có từ dùng nhiều lần).",
             bank: ["黄昏", "闻到", "格外", "清新", "熟悉", "味儿", "度过"],
             items: [["我的童年、少年时代都是在农村（___）的。一想起故乡，就仿佛（___）了那种种（___）的味道。", ["度过", "闻到", "熟悉"]], ["难忘春天的泥土（___）。我去田里给爸爸送饭。树枝绿了，山上的小花开了，雪化了，空气又湿润又（___）。", ["味儿", "清新"]], ["难忘夏天的草味儿。放学以后，我们几个同学去田里拔草，累了就躺在软软的草地上，看着蓝蓝的天，闻着绿草的香味儿……", []], ["难忘秋天的落叶味儿。秋风刮起的时候，黄黄的叶子一片片落下来，院子里落了一层。（___）的时候，我和家人把落叶扫成一堆。现在，一闻到落叶的味道，我就会（___）想家，想妈妈。", ["黄昏", "格外"]], ["难忘冬天的烤土豆味儿。冬天的北风从长城外吹过来，很冷。我们把几个小土豆放进炉子里，等着、等着，终于（___）了土豆熟了的香味儿。这香味儿，使我忘记了冬天的寒冷。", ["闻到"]]] },
-          { type: "tf", title: "Bài 9. “一” trong câu có nghĩa là “cả, toàn, đầy” không? Đúng chọn ✓, không phải chọn ✗.",
+          { type: "tf", title: "Bài 8. “一” trong câu có nghĩa là “cả, toàn, đầy” không? Đúng chọn ✓, không phải chọn ✗.",
             items: [["我在北京只待了一天，第二天就回上海了。", false], ["他说着一口流利的普通话。", false], ["他的房间里一屋子的书，都没地方坐了。", true], ["我的一夏天都是在中国度过的。", true]] },
-          { type: "mcq", title: "Bài 10. Đọc hiểu bài khóa: chọn đáp án đúng.",
+          { type: "mcq", title: "Bài 9. Đọc hiểu bài khóa: chọn đáp án đúng.",
             items: [["“我”在北京度过了多长时间？", ["一年", "一半的人生", "只有童年", "十年"], 1], ["北京的春天有什么特点？", ["很长", "美丽而短暂", "很冷", "常下暴雨"], 1], ["美丽的花儿最怕什么？", ["雨", "风", "雪", "太阳"], 1], ["夏天的暴雨以后，空气怎么样？", ["格外清新", "特别热", "很脏", "很干"], 0], ["西来顺门前摆出“涮”“烤”两面招牌，说明什么？", ["冬天来了", "秋天来了", "饭馆开门了", "羊肉便宜了"], 1], ["看完红叶，北京人有什么习惯？", ["把红叶夹在书里", "去吃烤肉", "去北海划船", "擦冰鞋"], 0], ["“心儿里美”是什么？", ["一种梨", "一种萝卜", "一种茶", "一种花"], 1], ["“我”是什么季节离开北京的？", ["春天", "夏天", "秋天", "冬天"], 2]] },
-          { type: "mcq", title: "Bài 11. Ngữ pháp: chọn đáp án đúng.",
+          { type: "mcq", title: "Bài 10. Ngữ pháp: chọn đáp án đúng.",
             items: [["他把房间打扫得______。", ["干干净净", "干净干净", "很干净了没", "干净"], 0], ["中国人______妻子的父亲______岳父。", ["把……叫", "管……叫", "让……叫", "给……叫"], 1], ["学汉语不容易，______，我写了很多次还是写错。", ["就拿汉字来说吧", "不知汉字多少", "把汉字写得", "管汉字叫"], 0], ["他去过很多国家，不知道去过______国家了。", ["多少个", "多么", "什么", "哪"], 0], ["下面哪个句子里的“一”是“整、全”的意思？", ["我买了一本书。", "他一年都没回家。", "我等了一会儿。", "这是第一课。"], 1], ["电影七点开始，现在已经六点五十了，再不走就______了！", ["来得及", "来不及", "不知道", "属于"], 1], ["两个人比一比，______谁唱得好。", ["看", "看见", "看到", "看着"], 0], ["______明天天气好，我们就去爬山。", ["然而", "假如", "仿佛", "格外"], 1]] },
-          { type: "write", title: "Bài 12. Dùng từ / cấu trúc cho sẵn đặt câu (cô sẽ chấm).", noSuggest: true,
-            items: [["仿佛", ""], ["格外", ""], ["熟悉", ""], ["来不及", ""], ["把……V得……", ""], ["管……叫……", ""]] },
         ],
       },
     ],
@@ -17465,7 +17475,17 @@ const LESSONS = [
     showView("tc");
   }
 
+  // Vào bài Trung cấp: phải đăng nhập + được cấp quyền TC1/TC2 (Quản trị → Cấp quyền → Trung cấp). Admin vào thẳng.
+  function tcCanOpen(retryFn) {
+    if (isAdminUser(currentUser)) return true;
+    if (!currentUser) { pendingAccessAction = retryFn; openAuthModal(); return false; }
+    if (permsNotReady(retryFn)) return false;
+    if (currentPermissions && currentPermissions[tcBook] === true) return true;
+    openLockedModal(TC_BOOKS[tcBook], "Trung cấp");
+    return false;
+  }
   function openTcLesson(l) {
+    if (!tcCanOpen(() => openTcLesson(l))) return;
     tcLesson = l; tcTab = "reading";
     document.getElementById("tc-book-tabs").innerHTML =
       '<button type="button" id="btn-tc-back-list" class="flex items-center gap-2 text-sm font-bold px-3.5 py-2 rounded-lg border" style="border-color:var(--border); background:var(--surface); color:var(--jade);"><i class="fa-solid fa-arrow-left"></i> Danh sách bài</button>';
@@ -17483,7 +17503,7 @@ const LESSONS = [
       '"><i class="fa-solid ' + t[1] + ' mr-1"></i>' + t[2] + "</button>").join("") + "</div>";
     const card = (inner) => '<div class="card-shadow-lg p-5 sm:p-7 rounded-2xl mb-5" style="background:var(--surface);">' + inner + "</div>";
     if (tcTab === "reading") {
-      h += card('<p class="text-sm mb-4" style="color:var(--ink-soft);"><b>题解:</b> ' + l.intro + '</p>' +
+      h += card((l.audio ? '<audio controls preload="none" class="w-full mb-4" src="' + l.audio + '"></audio>' : "") + '<p class="text-sm mb-4" style="color:var(--ink-soft);"><b>题解:</b> ' + l.intro + '</p>' +
         '<div class="flex justify-end mb-3"><button type="button" id="tc-toggle-vi" class="text-sm font-bold px-3 py-1.5 rounded-lg border" style="border-color:var(--border); color:var(--jade);"><i class="fa-solid fa-eye mr-1"></i>Hiện / ẩn bản dịch</button></div>' +
         l.reading.map((p) => '<div class="mb-4"><p class="font-hanzi text-xl leading-loose" style="color:var(--ink);">　　' + p.zh + tcSpeakBtn(p.zh) + '</p><p class="tc-vi hidden text-sm mt-1 pl-3 border-l-4" style="border-color:var(--accent-soft); color:var(--ink-soft);">' + p.vi + "</p></div>").join("") +
         '<p class="text-right text-sm font-hanzi" style="color:var(--ink-faint);">（选自《苦念北平》，作者：林海音）</p>' +
@@ -17493,15 +17513,19 @@ const LESSONS = [
         '<div class="flex items-baseline gap-3 flex-wrap"><span class="text-xs font-bold" style="color:var(--ink-faint);">' + (i + 1) + '</span><span class="font-hanzi text-3xl font-bold" style="color:var(--jade);">' + w.hanzi + "</span>" + tcSpeakBtn(w.hanzi) +
         '<span class="text-lg" style="color:var(--accent-strong);">' + w.pinyin + '</span><span class="text-xs px-2 py-0.5 rounded-full" style="background:var(--blue-soft); color:var(--jade);">' + w.type + "</span></div>" +
         '<p class="mt-2 font-bold" style="color:var(--ink);">' + w.meaning + '</p><p class="text-sm mt-1" style="color:var(--ink-soft);">' + w.note + "</p>" +
-        '<div class="mt-3 p-3 rounded-xl" style="background:var(--blue-soft);"><p class="font-hanzi text-lg">' + w.ex + tcSpeakBtn(w.ex) + '</p><p class="text-sm" style="color:var(--accent-strong);">' + w.exPy + '</p><p class="text-sm" style="color:var(--ink-soft);">' + w.exVi + "</p></div>")).join("") + "</div>";
+        '<div class="mt-3 p-3 rounded-xl" style="background:var(--blue-soft);"><p class="font-hanzi text-xl">' + w.ex + tcSpeakBtn(w.ex) + '</p><p class="text-sm" style="color:var(--accent-strong);">' + w.exPy + '</p><p class="text-sm" style="color:var(--ink-soft);">' + w.exVi + "</p></div>")).join("") + "</div>";
     } else if (tcTab === "grammar") {
       h += l.grammar.map((g, i) => card(
         '<h3 class="text-lg font-extrabold" style="color:var(--jade);">' + (i + 1) + ". " + g.title + "</h3>" +
         '<p class="mt-2 inline-block px-3 py-1.5 rounded-lg font-hanzi font-bold" style="background:var(--accent-soft); color:var(--accent-strong);">' + g.structure + "</p>" +
         '<p class="mt-3 text-sm" style="color:var(--ink-soft);">' + g.explain + "</p>" +
-        '<ul class="mt-3 space-y-2">' + g.examples.map((e) => '<li class="p-3 rounded-xl" style="background:var(--blue-soft);"><span class="font-hanzi text-lg">' + e[0] + "</span>" + tcSpeakBtn(e[0]) + '<span class="block text-sm" style="color:var(--ink-soft);">' + e[1] + "</span></li>").join("") + "</ul>")).join("");
+        '<ul class="mt-3 space-y-2">' + g.examples.map((e) => '<li class="p-3 rounded-xl" style="background:var(--blue-soft);"><span class="font-hanzi text-xl">' + e[0] + "</span>" + tcSpeakBtn(e[0]) + '<span class="block text-sm" style="color:var(--ink-soft);">' + e[1] + "</span></li>").join("") + "</ul>")).join("");
     } else {
-      h += l.exercises.map((ex, i) => card(renderTcExercise(ex, i))).join("");
+      h += '<div id="tc-grade-box" class="hidden rounded-2xl border p-4 mb-5 text-base" style="border-color:var(--jade); background:var(--surface);"></div>' +
+        '<div class="tc-practice">' + l.exercises.map((ex, i) => card(renderTcExercise(ex, i))).join("") + "</div>" +
+        '<div class="text-center mb-10"><p id="tc-submit-msg" class="font-bold text-lg mb-3" style="color:var(--jade);"></p>' +
+        '<button type="button" id="tc-submit" class="px-8 py-3 rounded-full text-lg font-bold text-white" style="background:var(--accent);"><i class="fa-solid fa-paper-plane mr-2"></i>Nộp bài</button>' +
+        '<button type="button" id="tc-redo" class="hidden ml-2 px-8 py-3 rounded-full text-lg font-bold border" style="border-color:var(--jade); color:var(--jade);"><i class="fa-solid fa-rotate-right mr-2"></i>Làm lại</button></div>';
     }
     const body = document.getElementById("tc-body");
     body.innerHTML = h;
@@ -17509,39 +17533,36 @@ const LESSONS = [
     body.querySelectorAll(".tc-speak").forEach((b) => b.addEventListener("click", () => speak(b.getAttribute("data-say"))));
     const tv = document.getElementById("tc-toggle-vi");
     if (tv) tv.addEventListener("click", () => body.querySelectorAll(".tc-vi").forEach((p) => p.classList.toggle("hidden")));
-    if (tcTab === "practice") bindTcExercises(body);
+    if (tcTab === "practice") { bindTcExercises(body); showTcGrades(l); }
   }
 
-  const TC_SEL_STYLE = 'class="tc-sel font-hanzi mx-1 px-2 py-1 rounded-lg border text-base" style="border-color:var(--border); background:#fff;"';
+  const TC_SEL_STYLE = 'class="tc-sel font-hanzi mx-1 px-2 py-1 rounded-lg border text-xl" style="border-color:var(--border); background:#fff;"';
   const tcBtn = (cls, icon, text, bg) => '<button type="button" class="' + cls + ' mt-4 mr-2 px-4 py-2 rounded-full text-sm font-bold text-white" style="background:' + bg + ';"><i class="fa-solid ' + icon + ' mr-1"></i>' + text + "</button>";
 
   function renderTcExercise(ex, idx) {
-    let h = '<h3 class="font-extrabold mb-4" style="color:var(--jade);">' + ex.title + "</h3><div data-tc-ex=\"" + idx + '">';
+    const exNo = (/^Bài (\d+)/.exec(ex.title) || [0, idx + 1])[1];
+    let h = '<h3 class="font-extrabold mb-4 text-xl" style="color:var(--jade);">' + ex.title + "</h3><div data-tc-ex=\"" + idx + '">';
     if (ex.type === "classify") {
-      h += ex.items.map((it, j) => '<div class="tc-row flex items-center gap-3 flex-wrap py-2 border-b" style="border-color:var(--border);" data-ans="' + it[1] + '"><span class="font-hanzi text-xl w-20">' + it[0] + "</span>" +
-        ex.groups.map((g, k) => '<button type="button" class="tc-opt px-3 py-1.5 rounded-lg border text-sm font-bold" data-v="' + k + '" style="border-color:var(--border);">' + g + "</button>").join("") + '<span class="tc-mark text-sm font-bold"></span></div>').join("");
-      h += tcBtn("tc-check", "fa-check", "Kiểm tra", "var(--jade)");
+      h += ex.items.map((it, j) => '<div class="tc-row flex items-center gap-3 flex-wrap py-2 border-b" style="border-color:var(--border);" data-ans="' + it[1] + '"><span class="font-hanzi text-2xl w-24">' + it[0] + "</span>" +
+        ex.groups.map((g, k) => '<button type="button" class="tc-opt px-4 py-2 rounded-lg border text-base font-bold" data-v="' + k + '" style="border-color:var(--border);">' + g + "</button>").join("") + '<span class="tc-mark text-sm font-bold"></span></div>').join("");
     } else if (ex.type === "select") {
       const opts = '<option value="">—</option>' + ex.bank.map((w) => '<option value="' + w + '">' + w + "</option>").join("");
       h += '<p class="text-sm mb-3 font-hanzi" style="color:var(--ink-soft);">' + ex.bank.join("　") + "</p>";
       h += ex.items.map((it, j) => {
         let k = 0;
         const html = it[0].replace(/___/g, () => "<select " + TC_SEL_STYLE + ' data-ans="' + tcEsc(it[1][k++]) + '">' + opts + "</select>");
-        return '<p class="font-hanzi text-lg leading-loose mb-2">' + (!ex.passage && ex.items.length > 1 ? "(" + (j + 1) + ") " : "") + html + "</p>";
+        return '<p class="font-hanzi text-xl leading-loose mb-2">' + (!ex.passage && ex.items.length > 1 ? "(" + (j + 1) + ") " : "") + html + "</p>";
       }).join("");
-      h += tcBtn("tc-check", "fa-check", "Kiểm tra", "var(--jade)");
     } else if (ex.type === "tf") {
-      h += ex.items.map((it, j) => '<div class="tc-row flex items-center gap-3 flex-wrap py-2 border-b" style="border-color:var(--border);" data-ans="' + (it[1] ? 1 : 0) + '"><span class="font-hanzi text-lg flex-1">(' + (j + 1) + ") " + it[0] + "</span>" +
+      h += ex.items.map((it, j) => '<div class="tc-row flex items-center gap-3 flex-wrap py-2 border-b" style="border-color:var(--border);" data-ans="' + (it[1] ? 1 : 0) + '"><span class="font-hanzi text-xl flex-1">(' + (j + 1) + ") " + it[0] + "</span>" +
         '<button type="button" class="tc-opt w-11 h-11 rounded-full border text-lg font-bold" data-v="1" style="border-color:var(--border);">✓</button><button type="button" class="tc-opt w-11 h-11 rounded-full border text-lg font-bold" data-v="0" style="border-color:var(--border);">✗</button><span class="tc-mark text-sm font-bold w-6"></span></div>').join("");
-      h += tcBtn("tc-check", "fa-check", "Kiểm tra", "var(--jade)");
     } else if (ex.type === "mcq") {
-      h += ex.items.map((it, j) => '<div class="tc-row py-3 border-b" style="border-color:var(--border);" data-ans="' + it[2] + '"><p class="font-hanzi text-lg mb-2">(' + (j + 1) + ") " + it[0] + ' <span class="tc-mark text-sm font-bold"></span></p><div class="grid sm:grid-cols-2 gap-2">' +
-        it[1].map((o, k) => '<button type="button" class="tc-opt text-left px-3 py-2 rounded-lg border font-hanzi" data-v="' + k + '" style="border-color:var(--border);">' + "ABCD"[k] + ". " + o + "</button>").join("") + "</div></div>").join("");
-      h += tcBtn("tc-check", "fa-check", "Kiểm tra", "var(--jade)");
+      h += ex.items.map((it, j) => '<div class="tc-row py-3 border-b" style="border-color:var(--border);" data-ans="' + it[2] + '"><p class="font-hanzi text-xl mb-2">(' + (j + 1) + ") " + it[0] + ' <span class="tc-mark text-sm font-bold"></span></p><div class="grid sm:grid-cols-2 gap-2">' +
+        it[1].map((o, k) => '<button type="button" class="tc-opt text-left px-3 py-2 rounded-lg border font-hanzi text-xl" data-v="' + k + '" style="border-color:var(--border);">' + "ABCD"[k] + ". " + o + "</button>").join("") + "</div></div>").join("");
     } else if (ex.type === "write") {
-      h += ex.items.map((it, j) => '<div class="mb-4"><p class="font-hanzi text-lg mb-2">(' + (j + 1) + ") " + it[0] + '</p><textarea rows="2" class="w-full p-3 rounded-xl border font-hanzi text-lg" style="border-color:var(--border);" placeholder="Viết câu trả lời..."></textarea>' +
+      h += ex.items.map((it, j) => '<div class="mb-4"><p class="font-hanzi text-xl mb-2">(' + (j + 1) + ") " + it[0] + '</p><textarea rows="2" data-num="' + exNo + "." + (j + 1) + '" data-prompt="' + tcEsc("Bài " + exNo + " (" + (j + 1) + ") " + it[0].replace(/<br>/g, " / ").replace(/<[^>]+>/g, "")) + '" class="w-full p-3 rounded-xl border font-hanzi text-xl" style="border-color:var(--border);" placeholder="Viết câu trả lời..."></textarea>' +
         (it[1] ? '<p class="tc-suggest hidden text-sm mt-1 font-hanzi" style="color:var(--accent-strong);">💡 Gợi ý: ' + it[1] + "</p>" : "") + "</div>").join("");
-      if (!ex.noSuggest) h += tcBtn("tc-suggest-btn", "fa-lightbulb", "Xem gợi ý đáp án", "var(--accent)");
+      if (!ex.noSuggest) h += tcBtn("tc-suggest-btn hidden", "fa-lightbulb", "Xem gợi ý đáp án", "var(--accent)");
     } else if (ex.type === "table") {
       h += '<div class="overflow-x-auto"><table class="w-full text-sm font-hanzi border-collapse"><tr><th class="p-2 border" style="border-color:var(--border);"></th>' + ex.cols.map((c) => '<th class="p-2 border text-base" style="border-color:var(--border); background:var(--blue-soft);">' + c + "</th>").join("") + "</tr>" +
         ex.rows.map((r) => '<tr><th class="p-2 border whitespace-nowrap" style="border-color:var(--border); background:var(--blue-soft);">' + r[0] + "</th>" + r[1].map((given, k) =>
@@ -17553,46 +17574,110 @@ const LESSONS = [
   }
 
   function bindTcExercises(body) {
-    body.querySelectorAll("[data-tc-ex]").forEach((box) => {
-      box.querySelectorAll(".tc-row").forEach((row) => row.querySelectorAll(".tc-opt").forEach((b) => b.addEventListener("click", () => {
-        row.querySelectorAll(".tc-opt").forEach((x) => { x.classList.remove("is-picked"); x.style.background = ""; x.style.color = ""; });
-        b.classList.add("is-picked"); b.style.background = "var(--jade)"; b.style.color = "#fff";
-        row.querySelector(".tc-mark").textContent = "";
-      })));
-      const chk = box.querySelector(".tc-check");
-      if (chk) chk.addEventListener("click", () => {
-        let ok = 0, total = 0;
-        box.querySelectorAll(".tc-row").forEach((row) => {
-          total++;
-          const p = row.querySelector(".tc-opt.is-picked"), ans = row.getAttribute("data-ans"), m = row.querySelector(".tc-mark");
-          const right = p && p.getAttribute("data-v") === ans;
-          if (right) ok++;
-          m.textContent = right ? "✔" : "✘"; m.style.color = right ? "var(--jade)" : "#c0392b";
-          row.querySelectorAll(".tc-opt").forEach((x) => { if (x.getAttribute("data-v") === ans && !right) x.style.boxShadow = "0 0 0 3px #2e9e5b inset"; });
-        });
-        // Chọn từ điền chỗ trống: các ô cùng câu có đáp án hoán đổi được (A|B) không được trùng nhau.
-        box.querySelectorAll("p").forEach((line) => {
-          const used = [];
-          line.querySelectorAll(".tc-sel").forEach((s) => {
-            total++;
-            const alts = s.getAttribute("data-ans").split("|");
-            const right = !!s.value && alts.includes(s.value) && !used.includes(s.value);
-            if (right) { ok++; used.push(s.value); }
-            s.style.borderColor = right ? "#2e9e5b" : "#c0392b";
-            s.style.background = right ? "#e8f7ee" : "#fdecea";
-            s.title = right ? "" : "Đáp án: " + alts.join(" / ");
-            let tip = s.nextElementSibling && s.nextElementSibling.classList.contains("tc-fix") ? s.nextElementSibling : null;
-            if (!right) {
-              if (!tip) { tip = document.createElement("sup"); tip.className = "tc-fix text-xs font-bold"; tip.style.color = "#2e9e5b"; s.after(tip); }
-              tip.textContent = alts[0];
-            } else if (tip) tip.remove();
-          });
-        });
-        box.querySelector(".tc-score").textContent = "Kết quả: " + ok + " / " + total;
+    let submitted = false;
+    body.querySelectorAll(".tc-row").forEach((row) => row.querySelectorAll(".tc-opt").forEach((b) => b.addEventListener("click", () => {
+      if (submitted) return;
+      row.querySelectorAll(".tc-opt").forEach((x) => { x.classList.remove("is-picked"); x.style.background = ""; x.style.color = ""; });
+      b.classList.add("is-picked"); b.style.background = "var(--jade)"; b.style.color = "#fff";
+    })));
+    body.querySelectorAll(".tc-suggest-btn").forEach((sg) => sg.addEventListener("click", () => {
+      sg.closest("[data-tc-ex]").querySelectorAll(".tc-suggest").forEach((p) => p.classList.toggle("hidden"));
+    }));
+    const btnSubmit = document.getElementById("tc-submit"), btnRedo = document.getElementById("tc-redo"), msg = document.getElementById("tc-submit-msg");
+    btnRedo.addEventListener("click", () => { renderTcLesson(); window.scrollTo({ top: 0 }); });
+    btnSubmit.addEventListener("click", () => {
+      if (submitted) return;
+      const essays = Array.from(body.querySelectorAll("textarea[data-num]")).map((ta) => ({ num: ta.getAttribute("data-num"), prompt: ta.getAttribute("data-prompt"), text: ta.value.trim() }));
+      const empty = essays.filter((e) => !e.text).length;
+      if (empty && !btnSubmit.dataset.warned) {
+        btnSubmit.dataset.warned = "1";
+        msg.style.color = "var(--accent)";
+        msg.textContent = "Em còn " + empty + " câu viết chưa làm. Bấm “Nộp bài” lần nữa nếu vẫn muốn nộp.";
+        return;
+      }
+      submitted = true;
+      let ok = 0, total = 0;
+      body.querySelectorAll(".tc-row").forEach((row) => {
+        total++;
+        const p = row.querySelector(".tc-opt.is-picked"), ans = row.getAttribute("data-ans"), m = row.querySelector(".tc-mark");
+        const right = !!p && p.getAttribute("data-v") === ans;
+        if (right) ok++;
+        m.textContent = right ? "✔" : "✘"; m.style.color = right ? "var(--jade)" : "#c0392b";
+        row.querySelectorAll(".tc-opt").forEach((x) => { if (x.getAttribute("data-v") === ans && !right) x.style.boxShadow = "0 0 0 3px #2e9e5b inset"; });
       });
-      const sg = box.querySelector(".tc-suggest-btn");
-      if (sg) sg.addEventListener("click", () => box.querySelectorAll(".tc-suggest").forEach((p) => p.classList.toggle("hidden")));
+      // Các ô cùng 1 câu có đáp án hoán đổi được (A|B) thì không được chọn trùng nhau.
+      body.querySelectorAll("[data-tc-ex] p").forEach((line) => {
+        const used = [];
+        line.querySelectorAll(".tc-sel").forEach((sel) => {
+          total++;
+          const alts = sel.getAttribute("data-ans").split("|");
+          const right = !!sel.value && alts.includes(sel.value) && !used.includes(sel.value);
+          if (right) { ok++; used.push(sel.value); }
+          sel.style.borderColor = right ? "#2e9e5b" : "#c0392b";
+          sel.style.background = right ? "#e8f7ee" : "#fdecea";
+          if (!right) { const tip = document.createElement("sup"); tip.className = "text-sm font-bold"; tip.style.color = "#2e9e5b"; tip.textContent = alts[0]; sel.after(tip); }
+        });
+      });
+      body.querySelectorAll(".tc-sel, .tc-practice textarea").forEach((x) => { x.disabled = true; });
+      body.querySelectorAll(".tc-suggest-btn").forEach((x) => x.classList.remove("hidden"));
+      const score = total ? Math.round((ok / total) * 100) : 0;
+      saveTcScore(tcLesson, score, essays);
+      msg.style.color = "var(--jade)";
+      msg.innerHTML = "Kết quả phần trắc nghiệm / điền từ: " + ok + "/" + total + " câu đúng (" + score + "/100)." +
+        (essays.length ? '<span class="block text-base mt-1" style="color:var(--ink-soft);">Các câu viết (Bài 4–6) đã gửi cho cô chấm. Bấm “Xem gợi ý đáp án” ở từng bài để tự đối chiếu.</span>' : "");
+      btnSubmit.classList.add("hidden"); btnRedo.classList.remove("hidden");
     });
+  }
+
+  // Lưu điểm bài Trung cấp — id "__tc__<id bài>" (vd "__tc__tc1-1"), cùng dạng bản ghi với Đề thi mô phỏng
+  // (record.mockexam + lastEssays) để Dashboard → Tiến độ → "Trung cấp" hiện điểm và cô chấm được câu viết.
+  function saveTcScore(l, score, essays) {
+    const id = "__tc__" + l.id;
+    const scores = loadScores();
+    const record = scores[id] || {};
+    const prev = record.mockexam;
+    const now = new Date().toISOString();
+    record.mockexam = {
+      bestScore: prev && typeof prev.bestScore === "number" && isFinite(prev.bestScore) ? Math.max(prev.bestScore, score) : score,
+      lastScore: score,
+      attempts: (prev && prev.attempts ? prev.attempts : 0) + 1,
+      lastAttemptAt: now,
+      lastEssays: essays,
+    };
+    scores[id] = record;
+    saveScores(scores);
+    syncScoreToCloud(id, record);
+  }
+
+  // Học sinh mở lại tab Luyện tập → hiện điểm + nhận xét cô đã chấm cho LẦN NỘP GẦN NHẤT.
+  function showTcGrades(l) {
+    const box = document.getElementById("tc-grade-box");
+    if (!box || !fbReady() || !currentUser || !currentUser.email) return;
+    const id = "__tc__" + l.id, email = currentUser.email.toLowerCase(), db = window.__fbDb;
+    Promise.all([
+      db.collection(SCORES_COLLECTION).doc(email).get().then((d) => (d.exists ? d.data() || {} : {})),
+      db.collection(LESSON_OVERRIDES_COLLECTION).doc(essayFallbackDocId(email)).get().then((d) => (d.exists ? d.data() || {} : {})).catch(() => ({})),
+    ]).then(([data, fb]) => {
+      if (!tcLesson || tcLesson.id !== l.id || tcTab !== "practice") return;
+      const rec = data[id] && data[id].mockexam;
+      if (!rec || !rec.lastAttemptAt) return;
+      let h = '<p class="font-extrabold" style="color:var(--jade);">📋 Lần nộp gần nhất (' + formatDateTime(rec.lastAttemptAt) + "): " + rec.lastScore + "/100 · cao nhất " + rec.bestScore + "/100</p>";
+      const cands = [(data._essayGrades || {})[id], (fb.grades || {})[id]].filter((g) => g && g.forAt === rec.lastAttemptAt);
+      cands.sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+      const g = cands[0];
+      if (g && g.grades && Object.keys(g.grades).length) {
+        const essays = rec.lastEssays || [];
+        h += '<p class="font-bold mt-3 mb-2" style="color:var(--accent);">📝 Cô đã chấm phần viết:</p>' + Object.keys(g.grades).sort((a, b) => (parseFloat(a) || 0) - (parseFloat(b) || 0)).map((n) => {
+          const it = g.grades[n] || {}, e = essays.filter((x) => String(x.num) === String(n))[0];
+          return '<div class="mb-2 p-3 rounded-xl border" style="border-color:var(--border);"><p class="font-bold">Câu ' + escapeHtml(n) + (it.score ? ' · Điểm: <span style="color:var(--accent);">' + escapeHtml(it.score) + "</span>" : "") + "</p>" +
+            (e && e.text ? '<p class="font-hanzi mt-1">✍️ ' + escapeHtml(e.text) + "</p>" : "") +
+            (it.comment ? '<p class="mt-1" style="white-space:pre-wrap;">💬 ' + escapeHtml(it.comment) + "</p>" : "") + "</div>";
+        }).join("");
+      } else if ((rec.lastEssays || []).length) {
+        h += '<p class="mt-1 text-sm" style="color:var(--ink-soft);">⏳ Phần viết đang chờ cô chấm.</p>';
+      }
+      box.innerHTML = h; box.classList.remove("hidden");
+    }).catch(() => {});
   }
 
   (function registerTcNavDropdown() {
@@ -20388,6 +20473,7 @@ const LESSONS = [
   function dashboardModuleOf(l) {
     if (!l) return { key: "Khác", label: "Khác", rank: 999 };
     if (l.isListen) return { key: "__listen__" + l.listenFolder, label: "Luyện nghe · " + l.listenFolderName, rank: 400 };
+    if (l.isTc) return { key: "__tc__" + l.tcBook, label: "Trung cấp · " + l.tcBook.toUpperCase(), rank: 450 };
     if (l.isMock) return { key: "__mock__", label: "Đề thi mô phỏng (Ôn tập tổng hợp)", rank: 300 };
     if (l.isTest) return { key: "__test__", label: "Test học phần (cuối khoá)", rank: 200 };
     var lv = l.level || "";
@@ -20404,12 +20490,13 @@ const LESSONS = [
     if (id.indexOf("__test__") === 0) return "tests";
     if (id.indexOf("__reviewtest__") === 0) return "mocks";
     if (id.indexOf("__listen__") === 0) return "listens";
+    if (id.indexOf("__tc__") === 0) return "tc";
     return "lessons";
   }
   function getTeacherProgressKind() {
     var el = document.getElementById("teacher-progress-kind-filter");
     var v = el ? el.value : "lessons";
-    return v === "tests" || v === "mocks" || v === "listens" ? v : "lessons";
+    return v === "tests" || v === "mocks" || v === "listens" || v === "tc" ? v : "lessons";
   }
 
   // Mã quyền cấp độ của 1 "bài" trong Dashboard (vd "yct3", "hsk2"), hoặc null nếu không xác định.
@@ -20419,6 +20506,7 @@ const LESSONS = [
     if ((m = /^__test__([^_]+)__(.+)$/.exec(id))) return programLevelKey(m[1], m[2]);
     if ((m = /^__reviewtest__([a-z]+\d+)__/.exec(id))) return m[1];
     if (l.isListen) return "listen_" + l.listenFolder;
+    if (l.isTc) return l.tcBook;
     return programLevelKey(l.program, l.level);
   }
   // Tập quyền của 1 LỚP = gộp mọi quyền (field = true) của các học sinh trong lớp đó.
@@ -20476,7 +20564,7 @@ const LESSONS = [
         optionsHtml.push('<optgroup label="' + escapeHtml(moduleOpts[k].label) + '">' + moduleOpts[k].opts.join("") + "</optgroup>");
       });
     } else {
-      optionsHtml.push('<option value="">' + (kind === "tests" ? "Tất cả Test học phần" : kind === "listens" ? "Tất cả bài Luyện nghe" : "Tất cả Đề thi mô phỏng") + "</option>");
+      optionsHtml.push('<option value="">' + (kind === "tests" ? "Tất cả Test học phần" : kind === "listens" ? "Tất cả bài Luyện nghe" : kind === "tc" ? "Tất cả bài Trung cấp" : "Tất cả Đề thi mô phỏng") + "</option>");
       if (kind === "listens") {
         var fg = {};
         items.forEach(function (l) { (fg[l.listenFolderName] = fg[l.listenFolderName] || []).push(optOf(l)); });
@@ -20620,7 +20708,7 @@ const LESSONS = [
     }
     var listenColN = 0;
     if (kind === "listens") visibleGroups.forEach(function (g) { listenColN = Math.max(listenColN, listenExercisesOf(g.lessonId).length); });
-    var scoreLabel = kind === "tests" ? "Điểm Test học phần" : kind === "listens" ? "Điểm Luyện nghe" : "Điểm Đề thi mô phỏng";
+    var scoreLabel = kind === "tests" ? "Điểm Test học phần" : kind === "listens" ? "Điểm Luyện nghe" : kind === "tc" ? "Điểm Trung cấp (câu viết cô chấm)" : "Điểm Đề thi mô phỏng";
     var headCells = ["Học sinh"]
       .concat(kind === "lessons" ? partCols.map(function (c) { return c.label; }).concat(["% Hoàn thành"]) : kind === "listens" ? Array.from({ length: listenColN }, function (_, i) { return "Bài " + (i + 1); }) : [scoreLabel])
       .concat(["Số lần làm", "Lần gần nhất"])
@@ -20628,7 +20716,7 @@ const LESSONS = [
     if (headRow) headRow.innerHTML = headCells.map(function (h) { return "<th>" + h + "</th>"; }).join("");
     var colCount = headCells.length;
 
-    var kindName = kind === "tests" ? "Test học phần" : kind === "mocks" ? "Đề thi mô phỏng" : kind === "listens" ? "bài Luyện nghe" : "bài học";
+    var kindName = kind === "tests" ? "Test học phần" : kind === "mocks" ? "Đề thi mô phỏng" : kind === "listens" ? "bài Luyện nghe" : kind === "tc" ? "bài Trung cấp" : "bài học";
     if (visibleGroups.length === 0) {
       var pickedLesson = dashLessonById[filterLessonId];
       var pickedLabel = filterLessonId.indexOf("__module__") === 0 ? "học phần " + filterLessonId.slice(10)
@@ -21888,10 +21976,11 @@ const LESSONS = [
   // ===== Quyền "Luyện nghe" (field Firestore: listen_nguam, listen_nghesocap) — tách riêng, cấp theo từng thư mục =====
   // Quyền HSK 2.0 (field hsk2v4..hsk2v6) đi chung bộ máy này (group "hsk2") — checkbox có class "<boxClass>-hsk2".
   const LISTEN_PERM_ITEMS = [{ id: "nguam", label: "Ngữ âm" }, { id: "nghesocap", label: "Nghe sc" },
-    { id: "hsk2v4", label: "HSK 4", field: "hsk2v4", group: "hsk2" }, { id: "hsk2v5", label: "HSK 5", field: "hsk2v5", group: "hsk2" }, { id: "hsk2v6", label: "HSK 6", field: "hsk2v6", group: "hsk2" }];
+    { id: "hsk2v4", label: "HSK 4", field: "hsk2v4", group: "hsk2" }, { id: "hsk2v5", label: "HSK 5", field: "hsk2v5", group: "hsk2" }, { id: "hsk2v6", label: "HSK 6", field: "hsk2v6", group: "hsk2" },
+    { id: "tc1", label: "TC1", field: "tc1", group: "tc" }, { id: "tc2", label: "TC2", field: "tc2", group: "tc" }];
   function permItemField(it) { return it.field || "listen_" + it.id; }
   function readCheckedListen(container, boxClass) {
-    return Array.from((container || document).querySelectorAll("." + boxClass + ", ." + boxClass + "-hsk2")).filter((b) => b.checked).map((b) => b.getAttribute("data-listen"));
+    return Array.from((container || document).querySelectorAll("." + boxClass + ", ." + boxClass + "-hsk2, ." + boxClass + "-tc")).filter((b) => b.checked).map((b) => b.getAttribute("data-listen"));
   }
   function listenPayload(keys) {
     const set = new Set(keys || []);
@@ -22258,6 +22347,8 @@ const LESSONS = [
           '<div class="basis-full flex flex-wrap gap-1.5 items-center">' +
             '<span class="text-xs font-bold" style="color:var(--jade);">Luyện nghe:</span>' +
             renderListenCheckboxes(row.listenKeys, "perm-row-listen") +
+            '<span class="text-xs font-bold ml-2" style="color:var(--accent);">Trung cấp:</span>' +
+            renderListenCheckboxes(row.listenKeys, "perm-row-listen-tc", "tc") +
           "</div>" +
           '<button type="button" class="perm-row-save text-xs font-bold px-3 py-1.5 rounded-lg text-white" style="background:var(--jade);">Lưu</button>' +
           '<button type="button" class="perm-row-delete text-xs font-bold px-3 py-1.5 rounded-lg border" style="border-color:var(--wrong); color:var(--wrong);">Xoá</button>';
