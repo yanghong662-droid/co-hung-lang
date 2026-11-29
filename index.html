@@ -1191,7 +1191,7 @@
         <h1 id="tc-title" class="text-2xl sm:text-3xl font-extrabold mt-3" style="color:var(--jade);"></h1>
       </div>
       <div id="tc-book-tabs" class="flex flex-wrap gap-2 mb-6"></div>
-      <div id="tc-body" class="card-shadow-lg p-8 rounded-2xl text-center" style="background:var(--surface); color:var(--ink-soft);"><i class="fa-solid fa-hourglass-half mr-2"></i>Đang biên soạn — nội dung sẽ được cập nhật sớm.</div>
+      <div id="tc-body"></div>
     </div>
 
     <div id="view-listen-list" class="hidden py-8 sm:py-12">
@@ -17329,18 +17329,272 @@ const LESSONS = [
       btn.addEventListener("click", () => { panel.classList.add("hidden"); renderListenList(btn.getAttribute("data-listen-folder")); showView("listenList"); });
     });
   })();
-  /* ---------------- TRUNG CẤP: TC1 / TC2 - 发展汉语 (nội dung đang biên soạn) ---------------- */
+  /* =====================================================================
+     TRUNG CẤP: TC1 / TC2 - 发展汉语 (中级综合)
+     Mỗi bài: reading (bài đọc + dịch), vocab, grammar, exercises.
+     Loại bài tập: classify / select (chọn từ điền ô trống) / tf (✓ ✗) /
+     mcq (trắc nghiệm) / write (ô trống cho học sinh viết, có gợi ý) / table.
+     Đáp án nhiều khả năng: "A|B".
+     ===================================================================== */
   const TC_BOOKS = { tc1: "TC1-发展汉语", tc2: "TC2-发展汉语" };
+  const TC_LESSONS = {
+    tc1: [
+      {
+        id: "tc1-1", no: 1, title: "北京的四季", meaning: "Bốn mùa Bắc Kinh",
+        intro: "Bài văn của nữ nhà văn Hoa ngữ nổi tiếng Lâm Hải Âm (林海音), tên gốc 《苦念北平》. Tuổi thơ của tác giả trải qua ở Bắc Kinh xưa — tác phẩm tiêu biểu: 《城南旧事》.",
+        reading: [
+          { zh: "永远不能忘记的是北京，因为我在那里住得太久了，仿佛树生了根一样。从童年到少女又到妇人，一半的人生都是在那里度过的。我是多么熟悉那里的每个季节啊！", vi: "Nơi tôi mãi mãi không thể quên là Bắc Kinh, vì tôi đã sống ở đó quá lâu, như thể cây đã bén rễ. Từ thuở ấu thơ đến thiếu nữ rồi thành người phụ nữ, nửa cuộc đời tôi đã trải qua ở đó. Tôi thân thuộc biết bao với từng mùa nơi ấy!" },
+          { zh: "春天，人们纷纷来到西山，争着往山上爬，看谁先爬上那个最高的山头。", vi: "Mùa xuân, người người lũ lượt kéo đến Tây Sơn, tranh nhau leo núi, xem ai lên tới đỉnh cao nhất trước." },
+          { zh: "春天先看牡丹花，接着就是芍药花，北京的春天多么美丽呀！然而，美丽的花儿不怕雨，却怕风，有时一夜大风，就把花儿吹得不成样子了，几阵大风就送走了春天，北京的春天又是多么短暂啊！", vi: "Mùa xuân trước tiên ngắm hoa mẫu đơn, tiếp đến là hoa thược dược, mùa xuân Bắc Kinh đẹp biết bao! Thế nhưng hoa đẹp không sợ mưa mà lại sợ gió; có khi chỉ một đêm gió lớn đã thổi hoa tơi tả, vài trận gió lớn là tiễn mùa xuân đi mất — mùa xuân Bắc Kinh lại ngắn ngủi biết bao!" },
+          { zh: "许多夏季的黄昏，喝一杯茉莉花茶，看一本心爱的书，听着蝉的叫声，享受安静。", vi: "Nhiều buổi hoàng hôn mùa hạ, uống một chén trà hoa nhài, đọc một cuốn sách yêu thích, nghe tiếng ve kêu, tận hưởng sự yên tĩnh." },
+          { zh: "最难忘的是夏季的暴雨，天空忽然黑下来，一阵大雨把天空和世界洗得干干净净，空气变得格外清新。我特别喜欢看雨后的红墙和绿瓦，喜欢雨后到北海公园划小船。到北海要经过文津街。文津街是北京城里我最喜爱的一条路，走过那里，就会想起历史。", vi: "Khó quên nhất là những cơn mưa rào mùa hạ: trời bỗng tối sầm, một trận mưa lớn gột rửa bầu trời và cả thế gian sạch bong, không khí trở nên đặc biệt trong lành. Tôi rất thích ngắm tường đỏ ngói xanh sau mưa, thích sau mưa đến công viên Bắc Hải chèo thuyền. Đến Bắc Hải phải đi qua phố Văn Tân — con đường tôi yêu nhất trong thành Bắc Kinh, đi qua đó là lại nhớ đến lịch sử." },
+          { zh: "北京的春天很短，可是秋天却很长。从树叶变黄，到水面结冰，都属于秋季。秋的第一个消息，就是水果上市。就拿水果的种类来说吧，那真是太多了：枣、葡萄、梨……都是秋季的水果。", vi: "Mùa xuân Bắc Kinh rất ngắn, nhưng mùa thu lại rất dài. Từ lúc lá cây ngả vàng đến khi mặt nước đóng băng đều thuộc về mùa thu. Tin báo đầu tiên của mùa thu là hoa quả được bày bán. Chỉ nói riêng chủng loại hoa quả thôi đã nhiều vô kể: táo tàu, nho, lê… đều là hoa quả mùa thu." },
+          { zh: "西来顺门前，假如摆出那两面大招牌——一面招牌上写着“涮”，一面招牌上写着“烤”，那就是告诉人们，秋天来了。从人来人往的西单向南，一路上都能闻到烤肉香。从那时起，一天不知要从外地运来多少只羊，才能满足北京人的馋嘴呢！", vi: "Trước cửa nhà hàng Tây Lai Thuận, nếu bày ra hai tấm biển lớn — một tấm viết “nhúng”, một tấm viết “nướng” — thì đó là báo cho mọi người biết mùa thu đã đến. Từ khu Tây Đơn người qua kẻ lại đi về phía nam, suốt dọc đường đều thơm mùi thịt nướng. Từ đó trở đi, mỗi ngày chẳng biết phải chở bao nhiêu con cừu từ nơi khác đến mới thỏa cái miệng sành ăn của người Bắc Kinh!" },
+          { zh: "每年的秋天，都要有几次郊游。最先去寻找秋天的人，大部分是青年学生，他们带来西山红叶已经红透的消息，于是去西山的路上都是去看红叶的人。带几片红叶回来，夹在书里，好像成了北京人的习惯。", vi: "Mùa thu năm nào cũng có vài chuyến đi chơi ngoại ô. Những người đi “tìm mùa thu” sớm nhất phần lớn là học sinh, sinh viên; họ mang về tin lá đỏ Tây Sơn đã đỏ rực, thế là trên đường tới Tây Sơn toàn người đi ngắm lá đỏ. Mang vài chiếc lá đỏ về kẹp vào sách dường như đã thành thói quen của người Bắc Kinh." },
+          { zh: "秋深了，冬天快到了，年轻人从床底下拿出休息了一年的冰鞋，把它擦得亮亮的，等着北海结冰。", vi: "Thu đã muộn, mùa đông sắp tới, thanh niên lôi từ gầm giường ra đôi giày trượt băng đã nằm nghỉ cả năm, lau cho sáng bóng, chờ hồ Bắc Hải đóng băng." },
+          { zh: "现在，应该正是北京的初冬，窗外也许正下着大雪，在温暖的屋子里吃着像梨一样甜的“心儿里美”，真可口。北京人管一种绿皮红心儿的萝卜叫“心儿里美”。", vi: "Giờ này hẳn đang là đầu đông ở Bắc Kinh, ngoài cửa sổ có lẽ tuyết đang rơi dày; ngồi trong căn phòng ấm áp ăn “tâm lý mỹ” ngọt như lê, thật ngon miệng. Người Bắc Kinh gọi một loại củ cải vỏ xanh ruột đỏ là “心儿里美”." },
+          { zh: "离开北京的那年，正是秋叶红了的时候，但是冰鞋还来不及拿出来，我就离开了她。飞机在北京的上空绕了一圈，协和医院的绿瓦是我难忘的最后一眼，我的心在流泪，那是一种离开母亲的感觉。", vi: "Năm rời Bắc Kinh đúng vào lúc lá thu đỏ, giày trượt băng còn chưa kịp lấy ra, tôi đã rời xa nàng. Máy bay lượn một vòng trên bầu trời Bắc Kinh, mái ngói xanh của bệnh viện Hiệp Hòa là cái nhìn cuối cùng khó quên, lòng tôi rơi lệ — đó là cảm giác rời xa mẹ." },
+        ],
+        readingNotes: [
+          "牡丹花 (mǔdānhuā): hoa mẫu đơn · 芍药花 (sháoyàohuā): hoa thược dược",
+          "西来顺 (Xīláishùn): tên một nhà hàng · 协和医院 (Xiéhé Yīyuàn): Bệnh viện Hiệp Hòa Bắc Kinh",
+          "不成样子: trông chẳng ra hình dạng gì, tả tơi. VD: 她在减肥，几天不吃饭，已经瘦得不成样子了。",
+        ],
+        vocab: [
+          { hanzi: "仿佛", pinyin: "fǎngfú", type: "Phó từ", meaning: "dường như, như thể", note: "Dùng để so sánh, ví von; hay đi với 一样 / 似的.", ex: "他高兴得仿佛年轻了十岁。", exPy: "Tā gāoxìng de fǎngfú niánqīng le shí suì.", exVi: "Anh ấy vui đến mức như trẻ ra mười tuổi." },
+          { hanzi: "度过", pinyin: "dùguò", type: "Động từ", meaning: "trải qua, sống qua (một quãng thời gian)", note: "Tân ngữ là thời gian: 童年、假期、一生…", ex: "我在北京度过了一个快乐的暑假。", exPy: "Wǒ zài Běijīng dùguò le yí gè kuàilè de shǔjià.", exVi: "Tôi đã trải qua một kỳ nghỉ hè vui vẻ ở Bắc Kinh." },
+          { hanzi: "熟悉", pinyin: "shúxī", type: "Động từ / Tính từ", meaning: "quen thuộc, hiểu rõ", note: "Cấu trúc: 对……很熟悉 / 熟悉 + nơi chốn, người, công việc.", ex: "我刚来，对这儿还不太熟悉。", exPy: "Wǒ gāng lái, duì zhèr hái bú tài shúxī.", exVi: "Tôi mới đến, chưa quen lắm với nơi này." },
+          { hanzi: "纷纷", pinyin: "fēnfēn", type: "Phó từ", meaning: "lũ lượt, tới tấp", note: "Nhiều người/vật lần lượt làm cùng một việc; đặt trước động từ.", ex: "下课了，同学们纷纷走出教室。", exPy: "Xià kè le, tóngxuémen fēnfēn zǒuchū jiàoshì.", exVi: "Tan học, các bạn lần lượt ra khỏi lớp." },
+          { hanzi: "然而", pinyin: "rán'ér", type: "Liên từ", meaning: "thế nhưng, tuy nhiên", note: "Giống 但是 nhưng mang sắc thái văn viết.", ex: "他很努力，然而成绩还是不太好。", exPy: "Tā hěn nǔlì, rán'ér chéngjì háishi bú tài hǎo.", exVi: "Cậu ấy rất cố gắng, thế nhưng kết quả vẫn chưa tốt lắm." },
+          { hanzi: "短暂", pinyin: "duǎnzàn", type: "Tính từ", meaning: "ngắn ngủi", note: "Chỉ dùng cho thời gian (khác 短 dùng được cả cho độ dài).", ex: "快乐的时光总是很短暂。", exPy: "Kuàilè de shíguāng zǒngshì hěn duǎnzàn.", exVi: "Quãng thời gian vui vẻ luôn ngắn ngủi." },
+          { hanzi: "格外", pinyin: "géwài", type: "Phó từ", meaning: "đặc biệt, hơn hẳn bình thường", note: "Nhấn mạnh mức độ khác thường; đứng trước tính từ/động từ.", ex: "雨后的空气格外清新。", exPy: "Yǔ hòu de kōngqì géwài qīngxīn.", exVi: "Không khí sau mưa trong lành lạ thường." },
+          { hanzi: "清新", pinyin: "qīngxīn", type: "Tính từ", meaning: "trong lành, tươi mát", note: "Hay dùng với 空气、风格.", ex: "早上的空气很清新，我们去跑步吧。", exPy: "Zǎoshang de kōngqì hěn qīngxīn, wǒmen qù pǎobù ba.", exVi: "Không khí buổi sáng rất trong lành, chúng ta đi chạy bộ nhé." },
+          { hanzi: "经过", pinyin: "jīngguò", type: "Động từ", meaning: "đi qua, trải qua", note: "经过 + nơi chốn (đi ngang qua) / 经过 + quá trình (trải qua).", ex: "去学校要经过一个公园。", exPy: "Qù xuéxiào yào jīngguò yí gè gōngyuán.", exVi: "Đến trường phải đi qua một công viên." },
+          { hanzi: "属于", pinyin: "shǔyú", type: "Động từ", meaning: "thuộc về", note: "A 属于 B: A là một phần / là của B.", ex: "这本书属于图书馆，不属于我。", exPy: "Zhè běn shū shǔyú túshūguǎn, bù shǔyú wǒ.", exVi: "Cuốn sách này thuộc về thư viện, không phải của tôi." },
+          { hanzi: "种类", pinyin: "zhǒnglèi", type: "Danh từ", meaning: "chủng loại, loại", note: "Hay đi với 多 / 少 / 很多.", ex: "这家商店水果的种类很多。", exPy: "Zhè jiā shāngdiàn shuǐguǒ de zhǒnglèi hěn duō.", exVi: "Cửa hàng này có rất nhiều loại hoa quả." },
+          { hanzi: "假如", pinyin: "jiǎrú", type: "Liên từ", meaning: "nếu, giả sử", note: "Giống 如果; vế sau hay có 就.", ex: "假如明天下雨，我们就不去了。", exPy: "Jiǎrú míngtiān xià yǔ, wǒmen jiù bú qù le.", exVi: "Nếu mai trời mưa thì chúng ta không đi nữa." },
+          { hanzi: "寻找", pinyin: "xúnzhǎo", type: "Động từ", meaning: "tìm kiếm", note: "Trang trọng hơn 找; tân ngữ thường trừu tượng: 机会、答案、梦想.", ex: "他一直在寻找自己的梦想。", exPy: "Tā yìzhí zài xúnzhǎo zìjǐ de mèngxiǎng.", exVi: "Anh ấy luôn đi tìm ước mơ của mình." },
+          { hanzi: "来不及", pinyin: "láibují", type: "Động từ", meaning: "không kịp", note: "Trái nghĩa: 来得及 (kịp). 来不及 + động từ.", ex: "快走吧，再不走就来不及了！", exPy: "Kuài zǒu ba, zài bù zǒu jiù láibují le!", exVi: "Đi nhanh lên, không đi bây giờ là không kịp đâu!" },
+          { hanzi: "可口", pinyin: "kěkǒu", type: "Tính từ", meaning: "ngon miệng, vừa miệng", note: "Dùng cho đồ ăn, thức uống.", ex: "妈妈做的菜特别可口。", exPy: "Māma zuò de cài tèbié kěkǒu.", exVi: "Món mẹ nấu đặc biệt ngon miệng." },
+        ],
+        grammar: [
+          { title: "把 + O + V + 得 + C (câu chữ 把 có bổ ngữ trạng thái)", structure: "S + 把 + O + V + 得 + C",
+            explain: "Miêu tả trạng thái/kết quả mà hành động gây ra cho tân ngữ. Bổ ngữ C thường là cụm từ miêu tả hoặc tính từ lặp lại (亮亮的、干干净净、清清楚楚).",
+            examples: [["一夜大风就把花儿吹得不成样子了。", "Một đêm gió lớn đã thổi hoa tơi tả."], ["年轻人把冰鞋擦得亮亮的。", "Thanh niên lau giày trượt băng sáng bóng."], ["一阵大雨把天空洗得干干净净。", "Một trận mưa gột sạch bầu trời."], ["弟弟把屋子弄得乱七八糟。", "Em trai bày phòng bừa bộn."]] },
+          { title: "(就)拿……来说(吧) — lấy … làm ví dụ", structure: "(就)拿 + ví dụ + 来说(吧)，+ giải thích cụ thể",
+            explain: "Cách nêu ví dụ trong khẩu ngữ, gần nghĩa 比如, nhưng phía sau BẮT BUỘC phải có câu giải thích cụ thể cho ví dụ đó.",
+            examples: [["就拿水果的种类来说吧，那真是太多了。", "Chỉ lấy chủng loại hoa quả mà nói, thật là nhiều vô kể."], ["汉语对我来说太难了，就拿四声来说吧，我怎么说也说不对。", "Tiếng Trung khó với tôi quá, như thanh điệu chẳng hạn, nói thế nào cũng sai."], ["年轻人离不开手机，拿我儿子来说吧，他睡觉也把手机放在身边。", "Giới trẻ không rời được điện thoại, như con trai tôi, ngủ cũng để điện thoại bên cạnh."]] },
+          { title: "一 + Danh từ = cả, toàn, khắp", structure: "一 + N (= 整个儿 / 全 / 满)",
+            explain: "“一” đặt trước danh từ (chỉ thời gian, không gian) mang nghĩa “cả, suốt, đầy”, không phải số đếm “một”.",
+            examples: [["一路上都能闻到烤肉香。", "Suốt dọc đường đều ngửi thấy mùi thịt nướng."], ["去年一冬都没下雪，真奇怪。", "Cả mùa đông năm ngoái không có tuyết, lạ thật."], ["一屋子的人都笑了起来。", "Cả phòng mọi người đều bật cười."]] },
+          { title: "不知(道)……多少 / 多(么)…… — nhấn mạnh số lượng nhiều, mức độ cao", structure: "不知(道) + … + 多少 + (lượng từ) + N / 不知(道) + 得 + 多 + Adj",
+            explain: "Không phải “không biết” thật, mà để nhấn mạnh: rất nhiều (多少) hoặc cực kỳ (多/多么).",
+            examples: [["一天不知要从外地运来多少只羊。", "Mỗi ngày chẳng biết phải chở bao nhiêu con cừu từ nơi khác đến (rất nhiều)."], ["我不知道给你打了多少次电话，你怎么不接呢？", "Mình gọi cho cậu không biết bao nhiêu lần, sao không nghe?"], ["要是他知道了这个消息，不知得多高兴！", "Nếu anh ấy biết tin này chắc vui lắm!"]] },
+          { title: "管 A 叫 B — gọi A là B", structure: "S + 管 + A + 叫 + B",
+            explain: "Cách nói khẩu ngữ: B là cách gọi khác của chủ ngữ dành cho A.",
+            examples: [["北京人管一种绿皮红心儿的萝卜叫“心儿里美”。", "Người Bắc Kinh gọi một loại củ cải vỏ xanh ruột đỏ là “心儿里美”."], ["中国人管计算机叫电脑。", "Người Trung Quốc gọi máy tính là 电脑."], ["很多中国女人管自己的丈夫叫老公。", "Nhiều phụ nữ Trung Quốc gọi chồng mình là 老公."]] },
+          { title: "看 + 谁 / 哪…… — xem ai / cái nào (phân thắng thua)", structure: "…，看 + 谁 / 哪 + …",
+            explain: "“看” biểu thị muốn qua so sánh hoặc thi đấu để phân ra kết quả.",
+            examples: [["人们争着往山上爬，看谁先爬上那个最高的山头。", "Mọi người tranh nhau leo núi, xem ai lên đỉnh cao nhất trước."], ["我们俩比比，看谁跑得快。", "Hai đứa mình thi xem ai chạy nhanh hơn."], ["把这些花放在一起，看哪种最漂亮。", "Đặt mấy bông hoa này cạnh nhau xem loại nào đẹp nhất."]] },
+        ],
+        exercises: [
+          { type: "classify", title: "Bài 1. “寻找” do 2 chữ cùng nghĩa (寻 + 找) tạo thành, “忘记” do 2 chữ trái nghĩa (忘 + 记) tạo thành. Xếp các từ sau vào đúng nhóm.",
+            groups: ["寻找 (cùng nghĩa)", "忘记 (trái nghĩa)"],
+            items: [["左右", 1], ["短暂", 0], ["开关", 1], ["享受", 0], ["长短", 1], ["肥瘦", 1], ["度过", 0]] },
+          { type: "select", title: "Bài 2. Chọn từ thích hợp điền vào chỗ trống.",
+            bank: ["寻找", "忘记", "左右", "短暂", "开关", "享受", "长短", "肥瘦", "度过"],
+            items: [["一边听音乐一边喝咖啡，真是一种（___）。", ["享受"]], ["我永远不能（___）我的第一个老师。", ["忘记"]], ["青春是（___）的，要好好儿（___）。", ["短暂", "度过|享受"]], ["我按了录音机的（___），可是它没有声音，肯定坏了。", ["开关"]], ["他在菜单上（___）着自己最喜欢的菜。", ["寻找"]], ["这件衣服（___）合适，可是（___）不合适。", ["长短|肥瘦", "肥瘦|长短"]], ["他看上去30岁（___）。", ["左右"]]] },
+          { type: "select", title: "Bài 3. Chọn từ thích hợp điền vào chỗ trống.",
+            bank: ["不知", "属于", "来不及", "熟悉", "假如", "看", "拿"],
+            items: [["我刚来到这里，对这儿不太（___）。", ["熟悉"]], ["咱们比赛，（___）谁先爬上那个最高的山头！", ["看"]], ["这是我送给你的礼物，现在它就（___）你了。", ["属于"]], ["快上课了，（___）吃早饭了，快走吧！", ["来不及"]], ["他要是知道你来了，（___）得多高兴呢！", ["不知"]], ["这个月大家都很忙，就（___）我来说吧，星期天都不能休息。", ["拿"]], ["（___）明天不下雨，咱们就去爬山吧。", ["假如"]]] },
+          { type: "write", title: "Bài 4. Dùng từ trong ngoặc viết lại câu (thay phần in đậm).",
+            items: [["永远<b>不能忘记</b>的是故乡。（难忘）", "最难忘的是故乡。"], ["我<b>小时候</b>是在农村度过的。（童年）", "我的童年是在农村度过的。"], ["我们<b>比一比</b>谁跑得快。（看）", "我们比一比，看谁跑得快。"], ["还有十五分钟，我们<b>没有时间</b>吃饭了。（来不及）", "还有十五分钟，我们来不及吃饭了。"], ["我在那儿住过很多年，<b>比较了解</b>那儿的情况。（熟悉）", "我在那儿住过很多年，比较熟悉那儿的情况。"], ["那家商场<b>全</b>年都不休息。（一）", "那家商场一年都不休息。"]] },
+          { type: "write", title: "Bài 5. Dùng từ cho sẵn hoàn thành câu.",
+            items: [["两种方法都试一试，________。（看　更好）", "两种方法都试一试，看哪种方法更好。"], ["他的那辆自行车骑了二十多年了，________。（旧　不成样子）", "……，已经旧得不成样子了。"], ["明天是新年，________。（把……打扫得……）", "明天是新年，我们把房间打扫得干干净净吧。"], ["我还不太习惯北京的生活，________。（拿……来说吧）", "……，就拿吃饭来说吧，我还吃不惯这里的菜。"]] },
+          { type: "write", title: "Bài 6. Dùng từ cho sẵn hoàn thành hội thoại.",
+            items: [["A：爸爸，这个电子词典，我现在可以用吗？<br>B：当然，________。（属于）", "当然，它现在属于你了。"], ["A：你们班亚洲同学多吗？<br>B：________。（大部分）", "挺多的，我们班大部分同学都是亚洲人。"], ["A：毕业以后你想做什么工作？<br>B：________，我想做和中国有关的工作。（假如）", "假如有机会，我想做和中国有关的工作。"], ["A：________？（来得及／来不及）<br>B：别着急，还有半个小时呢，来得及。", "现在去机场还来得及吗？"], ["A：________？（度过）<br>B：我从出生到上大学一直在上海。", "你的童年是在哪儿度过的？"], ["A：你把照片放在哪儿了？<br>B：________。（夹）", "我把照片夹在书里了。"]] },
+          { type: "table", title: "Bài 7. Dựa vào bài khóa, điền vào bảng “北京的四季”.",
+            cols: ["春天", "夏天", "秋天", "冬天"],
+            rows: [
+              ["难忘的活动", ["爬西山；看花儿", null, null, null], [null, "喝茉莉花茶、看书、听蝉叫；雨后看红墙绿瓦，去北海划船", "吃涮肉、烤肉；郊游看红叶，把红叶夹在书里", "擦冰鞋、等北海结冰去滑冰；在屋里吃“心儿里美”"]],
+              ["难忘的事物", ["美丽的花儿（牡丹、芍药）；大风", "暴雨", null, null], [null, null, "水果（枣、葡萄、梨）；“涮”“烤”招牌；西山红叶", "大雪；冰鞋；“心儿里美”"]],
+              ["季节特点", ["美丽而短暂", null, "很长", null], [null, "黄昏安静；暴雨后空气格外清新", null, "寒冷、下大雪，屋里温暖"]],
+            ] },
+          { type: "select", passage: true, title: "Bài 8. Đọc đoạn văn “故乡的味道”, chọn từ điền vào chỗ trống (có từ dùng nhiều lần).",
+            bank: ["黄昏", "闻到", "格外", "清新", "熟悉", "味儿", "度过"],
+            items: [["我的童年、少年时代都是在农村（___）的。一想起故乡，就仿佛（___）了那种种（___）的味道。", ["度过", "闻到", "熟悉"]], ["难忘春天的泥土（___）。我去田里给爸爸送饭。树枝绿了，山上的小花开了，雪化了，空气又湿润又（___）。", ["味儿", "清新"]], ["难忘夏天的草味儿。放学以后，我们几个同学去田里拔草，累了就躺在软软的草地上，看着蓝蓝的天，闻着绿草的香味儿……", []], ["难忘秋天的落叶味儿。秋风刮起的时候，黄黄的叶子一片片落下来，院子里落了一层。（___）的时候，我和家人把落叶扫成一堆。现在，一闻到落叶的味道，我就会（___）想家，想妈妈。", ["黄昏", "格外"]], ["难忘冬天的烤土豆味儿。冬天的北风从长城外吹过来，很冷。我们把几个小土豆放进炉子里，等着、等着，终于（___）了土豆熟了的香味儿。这香味儿，使我忘记了冬天的寒冷。", ["闻到"]]] },
+          { type: "tf", title: "Bài 9. “一” trong câu có nghĩa là “cả, toàn, đầy” không? Đúng chọn ✓, không phải chọn ✗.",
+            items: [["我在北京只待了一天，第二天就回上海了。", false], ["他说着一口流利的普通话。", false], ["他的房间里一屋子的书，都没地方坐了。", true], ["我的一夏天都是在中国度过的。", true]] },
+          { type: "mcq", title: "Bài 10. Đọc hiểu bài khóa: chọn đáp án đúng.",
+            items: [["“我”在北京度过了多长时间？", ["一年", "一半的人生", "只有童年", "十年"], 1], ["北京的春天有什么特点？", ["很长", "美丽而短暂", "很冷", "常下暴雨"], 1], ["美丽的花儿最怕什么？", ["雨", "风", "雪", "太阳"], 1], ["夏天的暴雨以后，空气怎么样？", ["格外清新", "特别热", "很脏", "很干"], 0], ["西来顺门前摆出“涮”“烤”两面招牌，说明什么？", ["冬天来了", "秋天来了", "饭馆开门了", "羊肉便宜了"], 1], ["看完红叶，北京人有什么习惯？", ["把红叶夹在书里", "去吃烤肉", "去北海划船", "擦冰鞋"], 0], ["“心儿里美”是什么？", ["一种梨", "一种萝卜", "一种茶", "一种花"], 1], ["“我”是什么季节离开北京的？", ["春天", "夏天", "秋天", "冬天"], 2]] },
+          { type: "mcq", title: "Bài 11. Ngữ pháp: chọn đáp án đúng.",
+            items: [["他把房间打扫得______。", ["干干净净", "干净干净", "很干净了没", "干净"], 0], ["中国人______妻子的父亲______岳父。", ["把……叫", "管……叫", "让……叫", "给……叫"], 1], ["学汉语不容易，______，我写了很多次还是写错。", ["就拿汉字来说吧", "不知汉字多少", "把汉字写得", "管汉字叫"], 0], ["他去过很多国家，不知道去过______国家了。", ["多少个", "多么", "什么", "哪"], 0], ["下面哪个句子里的“一”是“整、全”的意思？", ["我买了一本书。", "他一年都没回家。", "我等了一会儿。", "这是第一课。"], 1], ["电影七点开始，现在已经六点五十了，再不走就______了！", ["来得及", "来不及", "不知道", "属于"], 1], ["两个人比一比，______谁唱得好。", ["看", "看见", "看到", "看着"], 0], ["______明天天气好，我们就去爬山。", ["然而", "假如", "仿佛", "格外"], 1]] },
+          { type: "write", title: "Bài 12. Dùng từ / cấu trúc cho sẵn đặt câu (cô sẽ chấm).", noSuggest: true,
+            items: [["仿佛", ""], ["格外", ""], ["熟悉", ""], ["来不及", ""], ["把……V得……", ""], ["管……叫……", ""]] },
+        ],
+      },
+    ],
+    tc2: [],
+  };
+
+  let tcBook = "tc1", tcLesson = null, tcTab = "reading";
+  const tcEsc = (s) => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  function tcSpeakBtn(text) { return '<button type="button" class="tc-speak ml-2 align-middle" data-say="' + tcEsc(text) + '" title="Nghe" style="color:var(--accent);"><i class="fa-solid fa-volume-high"></i></button>'; }
+
   function renderTcBook(id) {
     if (!TC_BOOKS[id]) id = "tc1";
+    tcBook = id; tcLesson = null;
     document.getElementById("tc-title").innerHTML = '<span class="font-hanzi">' + TC_BOOKS[id] + "</span>";
     document.getElementById("tc-book-tabs").innerHTML = Object.keys(TC_BOOKS).map((k) =>
       '<button type="button" data-tc-tab="' + k + '" class="px-4 py-2 rounded-full text-sm font-bold border" style="' +
       (k === id ? "background:var(--jade); color:#fff; border-color:var(--jade);" : "background:var(--surface); color:var(--jade); border-color:var(--border);") +
       '"><span class="font-hanzi">' + TC_BOOKS[k] + "</span></button>").join("");
     document.querySelectorAll("[data-tc-tab]").forEach((b) => b.addEventListener("click", () => renderTcBook(b.getAttribute("data-tc-tab"))));
+    const list = TC_LESSONS[id] || [];
+    const body = document.getElementById("tc-body");
+    if (!list.length) {
+      body.innerHTML = '<div class="card-shadow-lg p-8 rounded-2xl text-center" style="background:var(--surface); color:var(--ink-soft);"><i class="fa-solid fa-hourglass-half mr-2"></i>Đang biên soạn — nội dung sẽ được cập nhật sớm.</div>';
+    } else {
+      body.innerHTML = '<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">' + list.map((l, i) =>
+        '<button type="button" data-tc-lesson="' + i + '" class="program-tile p-5 text-left rounded-2xl" style="background:var(--surface);">' +
+        '<span class="block text-xs font-bold" style="color:var(--accent);">第' + l.no + '课 · Bài ' + l.no + '</span>' +
+        '<span class="block text-xl font-extrabold font-hanzi mt-1" style="color:var(--jade);">' + l.title + '</span>' +
+        '<span class="block text-sm mt-1" style="color:var(--ink-faint);">' + l.meaning + "</span></button>").join("") + "</div>";
+      body.querySelectorAll("[data-tc-lesson]").forEach((b) => b.addEventListener("click", () => openTcLesson(list[+b.getAttribute("data-tc-lesson")])));
+    }
     showView("tc");
   }
+
+  function openTcLesson(l) {
+    tcLesson = l; tcTab = "reading";
+    document.getElementById("tc-book-tabs").innerHTML =
+      '<button type="button" id="btn-tc-back-list" class="flex items-center gap-2 text-sm font-bold px-3.5 py-2 rounded-lg border" style="border-color:var(--border); background:var(--surface); color:var(--jade);"><i class="fa-solid fa-arrow-left"></i> Danh sách bài</button>';
+    document.getElementById("btn-tc-back-list").addEventListener("click", () => renderTcBook(tcBook));
+    document.getElementById("tc-title").innerHTML = '<span class="font-hanzi">第' + l.no + "课　" + l.title + '</span><span class="block text-base font-semibold mt-1" style="color:var(--ink-soft);">' + l.meaning + "</span>";
+    renderTcLesson();
+    window.scrollTo({ top: 0 });
+  }
+
+  function renderTcLesson() {
+    const l = tcLesson, tabs = [["reading", "fa-book-open", "Bài đọc"], ["vocab", "fa-language", "Từ vựng"], ["grammar", "fa-diagram-project", "Ngữ pháp"], ["practice", "fa-pen-to-square", "Luyện tập"]];
+    let h = '<div class="flex flex-wrap gap-2 mb-5">' + tabs.map((t) =>
+      '<button type="button" data-tc-sec="' + t[0] + '" class="px-4 py-2 rounded-full text-sm font-bold border" style="' +
+      (t[0] === tcTab ? "background:var(--accent); color:#fff; border-color:var(--accent);" : "background:var(--surface); color:var(--jade); border-color:var(--border);") +
+      '"><i class="fa-solid ' + t[1] + ' mr-1"></i>' + t[2] + "</button>").join("") + "</div>";
+    const card = (inner) => '<div class="card-shadow-lg p-5 sm:p-7 rounded-2xl mb-5" style="background:var(--surface);">' + inner + "</div>";
+    if (tcTab === "reading") {
+      h += card('<p class="text-sm mb-4" style="color:var(--ink-soft);"><b>题解:</b> ' + l.intro + '</p>' +
+        '<div class="flex justify-end mb-3"><button type="button" id="tc-toggle-vi" class="text-sm font-bold px-3 py-1.5 rounded-lg border" style="border-color:var(--border); color:var(--jade);"><i class="fa-solid fa-eye mr-1"></i>Hiện / ẩn bản dịch</button></div>' +
+        l.reading.map((p) => '<div class="mb-4"><p class="font-hanzi text-xl leading-loose" style="color:var(--ink);">　　' + p.zh + tcSpeakBtn(p.zh) + '</p><p class="tc-vi hidden text-sm mt-1 pl-3 border-l-4" style="border-color:var(--accent-soft); color:var(--ink-soft);">' + p.vi + "</p></div>").join("") +
+        '<p class="text-right text-sm font-hanzi" style="color:var(--ink-faint);">（选自《苦念北平》，作者：林海音）</p>' +
+        '<div class="mt-4 text-sm space-y-1" style="color:var(--ink-soft);">' + l.readingNotes.map((n) => "<p>• " + n + "</p>").join("") + "</div>");
+    } else if (tcTab === "vocab") {
+      h += '<div class="grid md:grid-cols-2 gap-4">' + l.vocab.map((w, i) => card(
+        '<div class="flex items-baseline gap-3 flex-wrap"><span class="text-xs font-bold" style="color:var(--ink-faint);">' + (i + 1) + '</span><span class="font-hanzi text-3xl font-bold" style="color:var(--jade);">' + w.hanzi + "</span>" + tcSpeakBtn(w.hanzi) +
+        '<span class="text-lg" style="color:var(--accent-strong);">' + w.pinyin + '</span><span class="text-xs px-2 py-0.5 rounded-full" style="background:var(--blue-soft); color:var(--jade);">' + w.type + "</span></div>" +
+        '<p class="mt-2 font-bold" style="color:var(--ink);">' + w.meaning + '</p><p class="text-sm mt-1" style="color:var(--ink-soft);">' + w.note + "</p>" +
+        '<div class="mt-3 p-3 rounded-xl" style="background:var(--blue-soft);"><p class="font-hanzi text-lg">' + w.ex + tcSpeakBtn(w.ex) + '</p><p class="text-sm" style="color:var(--accent-strong);">' + w.exPy + '</p><p class="text-sm" style="color:var(--ink-soft);">' + w.exVi + "</p></div>")).join("") + "</div>";
+    } else if (tcTab === "grammar") {
+      h += l.grammar.map((g, i) => card(
+        '<h3 class="text-lg font-extrabold" style="color:var(--jade);">' + (i + 1) + ". " + g.title + "</h3>" +
+        '<p class="mt-2 inline-block px-3 py-1.5 rounded-lg font-hanzi font-bold" style="background:var(--accent-soft); color:var(--accent-strong);">' + g.structure + "</p>" +
+        '<p class="mt-3 text-sm" style="color:var(--ink-soft);">' + g.explain + "</p>" +
+        '<ul class="mt-3 space-y-2">' + g.examples.map((e) => '<li class="p-3 rounded-xl" style="background:var(--blue-soft);"><span class="font-hanzi text-lg">' + e[0] + "</span>" + tcSpeakBtn(e[0]) + '<span class="block text-sm" style="color:var(--ink-soft);">' + e[1] + "</span></li>").join("") + "</ul>")).join("");
+    } else {
+      h += l.exercises.map((ex, i) => card(renderTcExercise(ex, i))).join("");
+    }
+    const body = document.getElementById("tc-body");
+    body.innerHTML = h;
+    body.querySelectorAll("[data-tc-sec]").forEach((b) => b.addEventListener("click", () => { tcTab = b.getAttribute("data-tc-sec"); renderTcLesson(); }));
+    body.querySelectorAll(".tc-speak").forEach((b) => b.addEventListener("click", () => speak(b.getAttribute("data-say"))));
+    const tv = document.getElementById("tc-toggle-vi");
+    if (tv) tv.addEventListener("click", () => body.querySelectorAll(".tc-vi").forEach((p) => p.classList.toggle("hidden")));
+    if (tcTab === "practice") bindTcExercises(body);
+  }
+
+  const TC_SEL_STYLE = 'class="tc-sel font-hanzi mx-1 px-2 py-1 rounded-lg border text-base" style="border-color:var(--border); background:#fff;"';
+  const tcBtn = (cls, icon, text, bg) => '<button type="button" class="' + cls + ' mt-4 mr-2 px-4 py-2 rounded-full text-sm font-bold text-white" style="background:' + bg + ';"><i class="fa-solid ' + icon + ' mr-1"></i>' + text + "</button>";
+
+  function renderTcExercise(ex, idx) {
+    let h = '<h3 class="font-extrabold mb-4" style="color:var(--jade);">' + ex.title + "</h3><div data-tc-ex=\"" + idx + '">';
+    if (ex.type === "classify") {
+      h += ex.items.map((it, j) => '<div class="tc-row flex items-center gap-3 flex-wrap py-2 border-b" style="border-color:var(--border);" data-ans="' + it[1] + '"><span class="font-hanzi text-xl w-20">' + it[0] + "</span>" +
+        ex.groups.map((g, k) => '<button type="button" class="tc-opt px-3 py-1.5 rounded-lg border text-sm font-bold" data-v="' + k + '" style="border-color:var(--border);">' + g + "</button>").join("") + '<span class="tc-mark text-sm font-bold"></span></div>').join("");
+      h += tcBtn("tc-check", "fa-check", "Kiểm tra", "var(--jade)");
+    } else if (ex.type === "select") {
+      const opts = '<option value="">—</option>' + ex.bank.map((w) => '<option value="' + w + '">' + w + "</option>").join("");
+      h += '<p class="text-sm mb-3 font-hanzi" style="color:var(--ink-soft);">' + ex.bank.join("　") + "</p>";
+      h += ex.items.map((it, j) => {
+        let k = 0;
+        const html = it[0].replace(/___/g, () => "<select " + TC_SEL_STYLE + ' data-ans="' + tcEsc(it[1][k++]) + '">' + opts + "</select>");
+        return '<p class="font-hanzi text-lg leading-loose mb-2">' + (!ex.passage && ex.items.length > 1 ? "(" + (j + 1) + ") " : "") + html + "</p>";
+      }).join("");
+      h += tcBtn("tc-check", "fa-check", "Kiểm tra", "var(--jade)");
+    } else if (ex.type === "tf") {
+      h += ex.items.map((it, j) => '<div class="tc-row flex items-center gap-3 flex-wrap py-2 border-b" style="border-color:var(--border);" data-ans="' + (it[1] ? 1 : 0) + '"><span class="font-hanzi text-lg flex-1">(' + (j + 1) + ") " + it[0] + "</span>" +
+        '<button type="button" class="tc-opt w-11 h-11 rounded-full border text-lg font-bold" data-v="1" style="border-color:var(--border);">✓</button><button type="button" class="tc-opt w-11 h-11 rounded-full border text-lg font-bold" data-v="0" style="border-color:var(--border);">✗</button><span class="tc-mark text-sm font-bold w-6"></span></div>').join("");
+      h += tcBtn("tc-check", "fa-check", "Kiểm tra", "var(--jade)");
+    } else if (ex.type === "mcq") {
+      h += ex.items.map((it, j) => '<div class="tc-row py-3 border-b" style="border-color:var(--border);" data-ans="' + it[2] + '"><p class="font-hanzi text-lg mb-2">(' + (j + 1) + ") " + it[0] + ' <span class="tc-mark text-sm font-bold"></span></p><div class="grid sm:grid-cols-2 gap-2">' +
+        it[1].map((o, k) => '<button type="button" class="tc-opt text-left px-3 py-2 rounded-lg border font-hanzi" data-v="' + k + '" style="border-color:var(--border);">' + "ABCD"[k] + ". " + o + "</button>").join("") + "</div></div>").join("");
+      h += tcBtn("tc-check", "fa-check", "Kiểm tra", "var(--jade)");
+    } else if (ex.type === "write") {
+      h += ex.items.map((it, j) => '<div class="mb-4"><p class="font-hanzi text-lg mb-2">(' + (j + 1) + ") " + it[0] + '</p><textarea rows="2" class="w-full p-3 rounded-xl border font-hanzi text-lg" style="border-color:var(--border);" placeholder="Viết câu trả lời..."></textarea>' +
+        (it[1] ? '<p class="tc-suggest hidden text-sm mt-1 font-hanzi" style="color:var(--accent-strong);">💡 Gợi ý: ' + it[1] + "</p>" : "") + "</div>").join("");
+      if (!ex.noSuggest) h += tcBtn("tc-suggest-btn", "fa-lightbulb", "Xem gợi ý đáp án", "var(--accent)");
+    } else if (ex.type === "table") {
+      h += '<div class="overflow-x-auto"><table class="w-full text-sm font-hanzi border-collapse"><tr><th class="p-2 border" style="border-color:var(--border);"></th>' + ex.cols.map((c) => '<th class="p-2 border text-base" style="border-color:var(--border); background:var(--blue-soft);">' + c + "</th>").join("") + "</tr>" +
+        ex.rows.map((r) => '<tr><th class="p-2 border whitespace-nowrap" style="border-color:var(--border); background:var(--blue-soft);">' + r[0] + "</th>" + r[1].map((given, k) =>
+          '<td class="p-2 border align-top" style="border-color:var(--border); min-width:150px;">' + (given ? '<span style="color:var(--ink-soft);">' + given + "</span>" :
+            '<textarea rows="2" class="w-full p-2 rounded-lg border" style="border-color:var(--border);"></textarea><p class="tc-suggest hidden mt-1" style="color:var(--accent-strong);">💡 ' + (r[2][k] || "") + "</p>") + "</td>").join("") + "</tr>").join("") + "</table></div>";
+      h += tcBtn("tc-suggest-btn", "fa-lightbulb", "Xem gợi ý đáp án", "var(--accent)");
+    }
+    return h + '<p class="tc-score mt-3 font-bold" style="color:var(--jade);"></p></div>';
+  }
+
+  function bindTcExercises(body) {
+    body.querySelectorAll("[data-tc-ex]").forEach((box) => {
+      box.querySelectorAll(".tc-row").forEach((row) => row.querySelectorAll(".tc-opt").forEach((b) => b.addEventListener("click", () => {
+        row.querySelectorAll(".tc-opt").forEach((x) => { x.classList.remove("is-picked"); x.style.background = ""; x.style.color = ""; });
+        b.classList.add("is-picked"); b.style.background = "var(--jade)"; b.style.color = "#fff";
+        row.querySelector(".tc-mark").textContent = "";
+      })));
+      const chk = box.querySelector(".tc-check");
+      if (chk) chk.addEventListener("click", () => {
+        let ok = 0, total = 0;
+        box.querySelectorAll(".tc-row").forEach((row) => {
+          total++;
+          const p = row.querySelector(".tc-opt.is-picked"), ans = row.getAttribute("data-ans"), m = row.querySelector(".tc-mark");
+          const right = p && p.getAttribute("data-v") === ans;
+          if (right) ok++;
+          m.textContent = right ? "✔" : "✘"; m.style.color = right ? "var(--jade)" : "#c0392b";
+          row.querySelectorAll(".tc-opt").forEach((x) => { if (x.getAttribute("data-v") === ans && !right) x.style.boxShadow = "0 0 0 3px #2e9e5b inset"; });
+        });
+        // Chọn từ điền chỗ trống: các ô cùng câu có đáp án hoán đổi được (A|B) không được trùng nhau.
+        box.querySelectorAll("p").forEach((line) => {
+          const used = [];
+          line.querySelectorAll(".tc-sel").forEach((s) => {
+            total++;
+            const alts = s.getAttribute("data-ans").split("|");
+            const right = !!s.value && alts.includes(s.value) && !used.includes(s.value);
+            if (right) { ok++; used.push(s.value); }
+            s.style.borderColor = right ? "#2e9e5b" : "#c0392b";
+            s.style.background = right ? "#e8f7ee" : "#fdecea";
+            s.title = right ? "" : "Đáp án: " + alts.join(" / ");
+            let tip = s.nextElementSibling && s.nextElementSibling.classList.contains("tc-fix") ? s.nextElementSibling : null;
+            if (!right) {
+              if (!tip) { tip = document.createElement("sup"); tip.className = "tc-fix text-xs font-bold"; tip.style.color = "#2e9e5b"; s.after(tip); }
+              tip.textContent = alts[0];
+            } else if (tip) tip.remove();
+          });
+        });
+        box.querySelector(".tc-score").textContent = "Kết quả: " + ok + " / " + total;
+      });
+      const sg = box.querySelector(".tc-suggest-btn");
+      if (sg) sg.addEventListener("click", () => box.querySelectorAll(".tc-suggest").forEach((p) => p.classList.toggle("hidden")));
+    });
+  }
+
   (function registerTcNavDropdown() {
     const wrap = document.getElementById("nav-tc-wrap");
     const panel = document.getElementById("nav-tc-panel");
