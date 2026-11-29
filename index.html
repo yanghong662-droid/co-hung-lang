@@ -204,6 +204,12 @@
   .nav-dropdown-item.is-all { background: var(--accent-soft); color: var(--accent-strong); }
   .nav-dropdown-panel-wide { width: 420px; }
   .nav-row2 .nav-dropdown-panel { left: auto; right: 0; transform: none; }
+  /* Trung cấp · Luyện tập: chữ đậm, rõ (thân trang mặc định dùng màu --ink-soft hơi nhạt) */
+  .tc-practice { color: var(--ink); font-weight: 500; }
+  .tc-practice .tc-opt { color: var(--ink); border-color: var(--ink-faint) !important; }
+  .tc-practice .tc-sel { color: #241F1A; border-color: var(--ink-faint) !important; }
+  .tc-practice textarea { color: var(--ink); background: var(--surface); border-color: var(--ink-faint) !important; }
+  .tc-practice textarea::placeholder { color: var(--ink-faint); }
   .nav-dropdown-grid-3 { grid-template-columns: repeat(3, 1fr); }
   .nav-dropdown-item-wide { width: 100%; margin-top: 0.85rem; padding: 0.85rem 0.75rem; }
   .logo-circle {
@@ -17547,7 +17553,7 @@ const LESSONS = [
         ex.groups.map((g, k) => '<button type="button" class="tc-opt px-4 py-2 rounded-lg border text-base font-bold" data-v="' + k + '" style="border-color:var(--border);">' + g + "</button>").join("") + '<span class="tc-mark text-sm font-bold"></span></div>').join("");
     } else if (ex.type === "select") {
       const opts = '<option value="">—</option>' + ex.bank.map((w) => '<option value="' + w + '">' + w + "</option>").join("");
-      h += '<p class="text-sm mb-3 font-hanzi" style="color:var(--ink-soft);">' + ex.bank.join("　") + "</p>";
+      h += '<p class="text-xl mb-3 font-hanzi font-bold px-3 py-2 rounded-lg inline-block" style="color:var(--accent-strong); background:var(--accent-soft);">' + ex.bank.join("　") + "</p>";
       h += ex.items.map((it, j) => {
         let k = 0;
         const html = it[0].replace(/___/g, () => "<select " + TC_SEL_STYLE + ' data-ans="' + tcEsc(it[1][k++]) + '">' + opts + "</select>");
