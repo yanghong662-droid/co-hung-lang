@@ -203,6 +203,7 @@
   .nav-dropdown-item .count-tag { font-size: 11px; font-weight: 700; color: var(--blue-strong); opacity: 0.75; }
   .nav-dropdown-item.is-all { background: var(--accent-soft); color: var(--accent-strong); }
   .nav-dropdown-panel-wide { width: 420px; }
+  .nav-row2 .nav-dropdown-panel { left: auto; right: 0; transform: none; }
   .nav-dropdown-grid-3 { grid-template-columns: repeat(3, 1fr); }
   .nav-dropdown-item-wide { width: 100%; margin-top: 0.85rem; padding: 0.85rem 0.75rem; }
   .logo-circle {
@@ -537,18 +538,31 @@
             </div>
           </div>
         </div>
-        <div id="nav-listen-wrap" class="nav-dropdown-wrap">
-          <button type="button" id="btn-nav-listen" class="nav-link text-sm font-bold flex items-center gap-1"><i class="fa-solid fa-headphones text-[11px]"></i> Luyện nghe <i class="fa-solid fa-chevron-down text-[10px]"></i></button>
-          <div id="nav-listen-panel" class="nav-dropdown-panel hidden">
-            <div class="nav-dropdown-grid">
-              <button type="button" data-listen-folder="nguam" class="nav-dropdown-item"><i class="fa-solid fa-folder mb-1"></i>Ngữ âm</button>
-              <button type="button" data-listen-folder="nghesocap" class="nav-dropdown-item"><i class="fa-solid fa-folder mb-1"></i>Nghe sc</button>
+      </nav>
+
+      <div class="nav-row2 flex items-center justify-end gap-6 w-full flex-wrap">
+        <div class="hidden lg:flex items-center gap-6">
+          <div id="nav-listen-wrap" class="nav-dropdown-wrap">
+            <button type="button" id="btn-nav-listen" class="nav-link text-sm font-bold flex items-center gap-1"><i class="fa-solid fa-headphones text-[11px]"></i> Luyện nghe <i class="fa-solid fa-chevron-down text-[10px]"></i></button>
+            <div id="nav-listen-panel" class="nav-dropdown-panel hidden">
+              <div class="nav-dropdown-grid">
+                <button type="button" data-listen-folder="nguam" class="nav-dropdown-item"><i class="fa-solid fa-folder mb-1"></i>Ngữ âm</button>
+                <button type="button" data-listen-folder="nghesocap" class="nav-dropdown-item"><i class="fa-solid fa-folder mb-1"></i>Nghe sc</button>
+              </div>
+            </div>
+          </div>
+          <div id="nav-tc-wrap" class="nav-dropdown-wrap">
+            <button type="button" id="btn-nav-tc" class="nav-link text-sm font-bold flex items-center gap-1"><i class="fa-solid fa-book-open text-[11px]"></i> Trung cấp <i class="fa-solid fa-chevron-down text-[10px]"></i></button>
+            <div id="nav-tc-panel" class="nav-dropdown-panel hidden">
+              <div class="nav-dropdown-grid">
+                <button type="button" data-tc-book="tc1" class="nav-dropdown-item"><i class="fa-solid fa-folder mb-1"></i>TC1-<span class="font-hanzi">发展汉语</span></button>
+                <button type="button" data-tc-book="tc2" class="nav-dropdown-item"><i class="fa-solid fa-folder mb-1"></i>TC2-<span class="font-hanzi">发展汉语</span></button>
+              </div>
             </div>
           </div>
         </div>
-      </nav>
-
-      <div id="auth-area" class="auth-area flex items-center justify-end w-full"><button type="button" id="btn-auth-login-open" class="btn-auth-login" onclick="window.__wantLogin=true;this.textContent='Đang tải…';"><i class="fa-solid fa-user"></i> Đăng nhập</button></div>
+        <div id="auth-area" class="auth-area flex items-center justify-end"><button type="button" id="btn-auth-login-open" class="btn-auth-login" onclick="window.__wantLogin=true;this.textContent='Đang tải…';"><i class="fa-solid fa-user"></i> Đăng nhập</button></div>
+      </div>
       </div>
 
     </div>
@@ -596,6 +610,10 @@
           <!-- Nút vào "Luyện nghe" cho điện thoại/iPad -->
           <button type="button" id="btn-home-listen-cta" class="mt-3 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm border" style="border-color:var(--accent); color:var(--accent);">
             <i class="fa-solid fa-headphones"></i> Luyện nghe (Ngữ âm · Nghe sc)
+          </button>
+          <!-- Nút vào "Trung cấp" cho điện thoại/iPad -->
+          <button type="button" id="btn-home-tc-cta" class="mt-3 w-full flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm border" style="border-color:var(--accent); color:var(--accent);">
+            <i class="fa-solid fa-book-open"></i> Trung cấp (<span class="font-hanzi">发展汉语</span>)
           </button>
           <p class="lock-hint mt-3 justify-center"><i class="fa-solid fa-lock-open"></i> Xem thoải mái — chỉ cần đăng nhập khi bắt đầu học một bài cụ thể.</p>
         </div>
@@ -1163,6 +1181,19 @@
     </div>
 
     <!-- ============ LUYỆN NGHE: DANH SÁCH BÀI (Ngữ âm / Nghe sc) ============ -->
+    <!-- ============ TRUNG CẤP: TC1 / TC2 - 发展汉语 ============ -->
+    <div id="view-tc" class="hidden py-8 sm:py-12">
+      <button type="button" id="btn-back-home-tc" class="flex items-center gap-2 text-sm font-bold px-3.5 py-2 rounded-lg border mb-6" style="border-color:var(--border); background:var(--surface); color:var(--jade);">
+        <i class="fa-solid fa-arrow-left"></i> Về trang chủ
+      </button>
+      <div class="mb-6">
+        <span class="badge-pill" style="background:var(--accent-soft); color:var(--accent-strong);"><i class="fa-solid fa-book-open mr-1"></i>Trung cấp</span>
+        <h1 id="tc-title" class="text-2xl sm:text-3xl font-extrabold mt-3" style="color:var(--jade);"></h1>
+      </div>
+      <div id="tc-book-tabs" class="flex flex-wrap gap-2 mb-6"></div>
+      <div id="tc-body" class="card-shadow-lg p-8 rounded-2xl text-center" style="background:var(--surface); color:var(--ink-soft);"><i class="fa-solid fa-hourglass-half mr-2"></i>Đang biên soạn — nội dung sẽ được cập nhật sớm.</div>
+    </div>
+
     <div id="view-listen-list" class="hidden py-8 sm:py-12">
       <button type="button" id="btn-back-home-listen" class="flex items-center gap-2 text-sm font-bold px-3.5 py-2 rounded-lg border mb-6" style="border-color:var(--border); background:var(--surface); color:var(--jade);">
         <i class="fa-solid fa-arrow-left"></i> Về trang chủ
@@ -14551,6 +14582,7 @@ const LESSONS = [
     elViewTestDetail.classList.toggle("hidden", name !== "testDetail");
     document.getElementById("view-listen-list").classList.toggle("hidden", name !== "listenList");
     document.getElementById("view-listen-detail").classList.toggle("hidden", name !== "listenDetail");
+    document.getElementById("view-tc").classList.toggle("hidden", name !== "tc");
     window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
   }
 
@@ -17297,6 +17329,35 @@ const LESSONS = [
       btn.addEventListener("click", () => { panel.classList.add("hidden"); renderListenList(btn.getAttribute("data-listen-folder")); showView("listenList"); });
     });
   })();
+  /* ---------------- TRUNG CẤP: TC1 / TC2 - 发展汉语 (nội dung đang biên soạn) ---------------- */
+  const TC_BOOKS = { tc1: "TC1-发展汉语", tc2: "TC2-发展汉语" };
+  function renderTcBook(id) {
+    if (!TC_BOOKS[id]) id = "tc1";
+    document.getElementById("tc-title").innerHTML = '<span class="font-hanzi">' + TC_BOOKS[id] + "</span>";
+    document.getElementById("tc-book-tabs").innerHTML = Object.keys(TC_BOOKS).map((k) =>
+      '<button type="button" data-tc-tab="' + k + '" class="px-4 py-2 rounded-full text-sm font-bold border" style="' +
+      (k === id ? "background:var(--jade); color:#fff; border-color:var(--jade);" : "background:var(--surface); color:var(--jade); border-color:var(--border);") +
+      '"><span class="font-hanzi">' + TC_BOOKS[k] + "</span></button>").join("");
+    document.querySelectorAll("[data-tc-tab]").forEach((b) => b.addEventListener("click", () => renderTcBook(b.getAttribute("data-tc-tab"))));
+    showView("tc");
+  }
+  (function registerTcNavDropdown() {
+    const wrap = document.getElementById("nav-tc-wrap");
+    const panel = document.getElementById("nav-tc-panel");
+    if (!wrap || !panel) return;
+    navDropdowns.push({ wrap, panel });
+    wrap.querySelector("button.nav-link").addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = panel.classList.contains("hidden");
+      navDropdowns.forEach((d) => d.panel.classList.add("hidden"));
+      if (willOpen) panel.classList.remove("hidden");
+    });
+    panel.querySelectorAll("[data-tc-book]").forEach((btn) => {
+      btn.addEventListener("click", () => { panel.classList.add("hidden"); renderTcBook(btn.getAttribute("data-tc-book")); });
+    });
+  })();
+  document.getElementById("btn-home-tc-cta").addEventListener("click", () => renderTcBook("tc1"));
+  document.getElementById("btn-back-home-tc").addEventListener("click", () => showView("home"));
   document.getElementById("btn-home-listen-cta").addEventListener("click", () => { renderListenList("nguam"); showView("listenList"); });
   document.getElementById("btn-back-home-listen").addEventListener("click", () => showView("home"));
   document.getElementById("btn-back-listen-list").addEventListener("click", () => { renderListenList(listenFolder ? listenFolder.id : "nguam"); showView("listenList"); });
