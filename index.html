@@ -437,6 +437,9 @@
   .radical-box-row.is-vertical { flex-direction: column; gap: 0.05rem; }
   .radical-box-row.is-vertical .radical-slot { flex: 0 0 38%; width: 70%; height: auto; align-self: center; }
   .radical-box-row.is-vertical .radical-box-hanzi { font-size: 1.4rem; }
+  /* Bo phan thieu nam BEN TRONG bo bao (门, 囗...): khung cham nam trong long chu */
+  .radical-box-row.is-inside .radical-box-hanzi { font-size: 2.7rem; }
+  .radical-box-row.is-inside .radical-slot { position: absolute; left: 32%; top: 38%; width: 36%; height: 44%; flex: none; }
   .radical-box-blank { border-color: var(--accent); background: var(--accent-soft); }
   .radical-box-blank .radical-box-hanzi { color: var(--accent-strong); }
 
@@ -3279,7 +3282,7 @@ LEVEL_TESTS["HSK 2"] = {
     {"kind": "fill", "prompt": "✍️ Ví dụ: 亻么 (shén me)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "E　十", "isExample": true, "fixedOrder": true, "boxWord": [{"hanzi": "亻", "pinyin": "shén", "blank": true, "missingSide": "right"}, {"hanzi": "么", "pinyin": "me"}], "section": "write", "part": 1},
     {"kind": "fill", "prompt": "✍️ 写宀 (xiě zì)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "B　子", "fixedOrder": true, "boxWord": [{"hanzi": "写", "pinyin": "xiě"}, {"hanzi": "宀", "pinyin": "zì", "blank": true, "missingSide": "bottom"}], "section": "write", "part": 1},
     {"kind": "fill", "prompt": "✍️ 辶样 (zhè yàng)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "D　文", "fixedOrder": true, "boxWord": [{"hanzi": "辶", "pinyin": "zhè", "blank": true, "missingSide": "right"}, {"hanzi": "样", "pinyin": "yàng"}], "section": "write", "part": 1},
-    {"kind": "fill", "prompt": "✍️ 房门 (fáng jiān)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "C　日", "fixedOrder": true, "boxWord": [{"hanzi": "房", "pinyin": "fáng"}, {"hanzi": "门", "pinyin": "jiān", "blank": true, "missingSide": "bottom"}], "section": "write", "part": 1},
+    {"kind": "fill", "prompt": "✍️ 房门 (fáng jiān)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "C　日", "fixedOrder": true, "boxWord": [{"hanzi": "房", "pinyin": "fáng"}, {"hanzi": "门", "pinyin": "jiān", "blank": true, "missingSide": "inside"}], "section": "write", "part": 1},
     {"kind": "fill", "prompt": "✍️ 小日 (xiǎo shí)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "A　寸", "fixedOrder": true, "boxWord": [{"hanzi": "小", "pinyin": "xiǎo"}, {"hanzi": "日", "pinyin": "shí", "blank": true, "missingSide": "right"}], "section": "write", "part": 1},
     {"kind": "fill", "prompt": "✍️ 殳有 (méi yǒu)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "F　氵", "fixedOrder": true, "boxWord": [{"hanzi": "殳", "pinyin": "méi", "blank": true, "missingSide": "left"}, {"hanzi": "有", "pinyin": "yǒu"}], "section": "write", "part": 1},
     // ===== 书写 Part 2 (Q56-60): nhìn pinyin gõ chữ Hán vào chỗ trống =====
@@ -22276,8 +22279,8 @@ const LESSONS = [
         const hanziSpan = '<span class="radical-box-hanzi">' + ch.hanzi + '</span>';
         const slotSpan = '<span class="radical-slot"></span>';
         const isVertical = ch.missingSide === 'top' || ch.missingSide === 'bottom';
-        const rowCls = 'radical-box-row' + (isVertical ? ' is-vertical' : '');
-        const orderedInner = (ch.missingSide === 'right' || ch.missingSide === 'bottom') ? hanziSpan + slotSpan : slotSpan + hanziSpan;
+        const rowCls = 'radical-box-row' + (isVertical ? ' is-vertical' : '') + (ch.missingSide === 'inside' ? ' is-inside' : '');
+        const orderedInner = (ch.missingSide === 'right' || ch.missingSide === 'bottom' || ch.missingSide === 'inside') ? hanziSpan + slotSpan : slotSpan + hanziSpan;
         const boxInner = ch.blank
           ? '<span class="' + rowCls + '">' + orderedInner + '</span>'
           : hanziSpan;
