@@ -2957,6 +2957,90 @@ LEVEL_TESTS["HSK 1"] = {
   audio: "assets/audio/test-hsk1-de2/mock-nghe.mp3",
 };
 
+LEVEL_TESTS["HSK 2"] = {
+  quiz: [
+    // ===== 听力 Part 1 (Q1-5): nghe + chọn 1 trong 3 tranh A/B/C =====
+    {"kind": "listen", "prompt": "🎧 Nghe và chọn bức tranh đúng", "options": ["A", "B", "C"], "answer": "A", "image": "assets/mockexam/test-hsk2-de1-l1-ex.jpg", "isExample": true, "fixedOrder": true, "section": "listen", "part": 1},
+    {"kind": "listen", "prompt": "🎧 Nghe và chọn bức tranh đúng", "options": ["A", "B", "C"], "answer": "B", "image": "assets/mockexam/test-hsk2-de1-l1-q1.jpg", "fixedOrder": true, "section": "listen", "part": 1},
+    {"kind": "listen", "prompt": "🎧 Nghe và chọn bức tranh đúng", "options": ["A", "B", "C"], "answer": "B", "image": "assets/mockexam/test-hsk2-de1-l1-q2.jpg", "fixedOrder": true, "section": "listen", "part": 1},
+    {"kind": "listen", "prompt": "🎧 Nghe và chọn bức tranh đúng", "options": ["A", "B", "C"], "answer": "C", "image": "assets/mockexam/test-hsk2-de1-l1-q3.jpg", "fixedOrder": true, "section": "listen", "part": 1},
+    {"kind": "listen", "prompt": "🎧 Nghe và chọn bức tranh đúng", "options": ["A", "B", "C"], "answer": "A", "image": "assets/mockexam/test-hsk2-de1-l1-q4.jpg", "fixedOrder": true, "section": "listen", "part": 1},
+    {"kind": "listen", "prompt": "🎧 Nghe và chọn bức tranh đúng", "options": ["A", "B", "C"], "answer": "C", "image": "assets/mockexam/test-hsk2-de1-l1-q5.jpg", "fixedOrder": true, "section": "listen", "part": 1},
+    // ===== 听力 Part 2 (Q6-15): nghe hội thoại + chọn tranh trong bảng (6-10: A-F, 11-15: A-E) =====
+    {"kind": "listen", "prompt": "Nǐ xǐhuan shénme yùndòng?\n男：你喜欢什么运动？\nWǒ zuì xǐhuan tī zúqiú.\n女：我最喜欢踢足球。", "options": ["A", "B", "C", "D", "E", "F"], "answer": "D", "image": "assets/mockexam/test-hsk2-de1-l2-bank.jpg", "isExample": true, "fixedOrder": true, "section": "listen", "part": 2},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn bức tranh phù hợp", "options": ["A", "B", "C", "D", "E", "F"], "answer": "E", "image": "assets/mockexam/test-hsk2-de1-l2-bank.jpg", "fixedOrder": true, "section": "listen", "part": 2},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn bức tranh phù hợp", "options": ["A", "B", "C", "D", "E", "F"], "answer": "A", "image": "assets/mockexam/test-hsk2-de1-l2-bank.jpg", "fixedOrder": true, "section": "listen", "part": 2},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn bức tranh phù hợp", "options": ["A", "B", "C", "D", "E", "F"], "answer": "C", "image": "assets/mockexam/test-hsk2-de1-l2-bank.jpg", "fixedOrder": true, "section": "listen", "part": 2},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn bức tranh phù hợp", "options": ["A", "B", "C", "D", "E", "F"], "answer": "B", "image": "assets/mockexam/test-hsk2-de1-l2-bank.jpg", "fixedOrder": true, "section": "listen", "part": 2},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn bức tranh phù hợp", "options": ["A", "B", "C", "D", "E", "F"], "answer": "F", "image": "assets/mockexam/test-hsk2-de1-l2-bank.jpg", "fixedOrder": true, "section": "listen", "part": 2},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn bức tranh phù hợp", "options": ["A", "B", "C", "D", "E"], "answer": "C", "image": "assets/mockexam/test-hsk2-de1-l2b-bank.jpg", "fixedOrder": true, "section": "listen", "part": 2},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn bức tranh phù hợp", "options": ["A", "B", "C", "D", "E"], "answer": "D", "image": "assets/mockexam/test-hsk2-de1-l2b-bank.jpg", "fixedOrder": true, "section": "listen", "part": 2},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn bức tranh phù hợp", "options": ["A", "B", "C", "D", "E"], "answer": "B", "image": "assets/mockexam/test-hsk2-de1-l2b-bank.jpg", "fixedOrder": true, "section": "listen", "part": 2},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn bức tranh phù hợp", "options": ["A", "B", "C", "D", "E"], "answer": "E", "image": "assets/mockexam/test-hsk2-de1-l2b-bank.jpg", "fixedOrder": true, "section": "listen", "part": 2},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn bức tranh phù hợp", "options": ["A", "B", "C", "D", "E"], "answer": "A", "image": "assets/mockexam/test-hsk2-de1-l2b-bank.jpg", "fixedOrder": true, "section": "listen", "part": 2},
+    // ===== 听力 Part 3 (Q16-25): nghe hội thoại + chọn đáp án in sẵn =====
+    {"kind": "listen", "prompt": "Gěi nín bǐ, qǐng zài zhèr xiě yíxià nín de xìngmíng.\n男：给您笔，请在这儿写一下您的姓名。\nHǎo de, shì zhèr ma?\n女：好的，是这儿吗？\nNǚ de yào xiě shénme?\n问：女的要写什么？", "options": ["A　姓名", "B　时间", "C　问题"], "answer": "A　姓名", "isExample": true, "fixedOrder": true, "section": "listen", "part": 3},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn đáp án đúng", "options": ["A　坐地铁", "B　坐火车", "C　坐公交车"], "answer": "A　坐地铁", "fixedOrder": true, "section": "listen", "part": 3},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn đáp án đúng", "options": ["A　医院旁边", "B　酒店外面", "C　商场里面"], "answer": "C　商场里面", "fixedOrder": true, "section": "listen", "part": 3},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn đáp án đúng", "options": ["A　下雪了", "B　下雨了", "C　阴天了"], "answer": "C　阴天了", "fixedOrder": true, "section": "listen", "part": 3},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn đáp án đúng", "options": ["A　裤子长", "B　太贵了", "C　不好听"], "answer": "A　裤子长", "fixedOrder": true, "section": "listen", "part": 3},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn đáp án đúng", "options": ["A　2012年", "B　2020年", "C　2024年"], "answer": "B　2020年", "fixedOrder": true, "section": "listen", "part": 3},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn đáp án đúng", "options": ["A　开飞机", "B　吃面包", "C　买书包"], "answer": "C　买书包", "fixedOrder": true, "section": "listen", "part": 3},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn đáp án đúng", "options": ["A　妻子", "B　同学", "C　李女士"], "answer": "A　妻子", "fixedOrder": true, "section": "listen", "part": 3},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn đáp án đúng", "options": ["A　没吃早饭", "B　不想学习", "C　眼睛不舒服"], "answer": "C　眼睛不舒服", "fixedOrder": true, "section": "listen", "part": 3},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn đáp án đúng", "options": ["A　喜欢的歌", "B　超市在哪儿", "C　最好的朋友"], "answer": "A　喜欢的歌", "fixedOrder": true, "section": "listen", "part": 3},
+    {"kind": "listen", "prompt": "🎧 Nghe hội thoại và chọn đáp án đúng", "options": ["A　机场", "B　车站", "C　电影院"], "answer": "C　电影院", "fixedOrder": true, "section": "listen", "part": 3},
+    // ===== 阅读 Part 1 (Q26-30): bảng 6 tranh A-F, ghép câu với tranh =====
+    {"kind": "read", "prompt": "Měi gè xīngqīliù, wǒ dōu qù dǎ lánqiú.\n每个星期六，我都去打篮球。", "options": ["A", "B", "C", "D", "E", "F"], "answer": "D", "image": "assets/mockexam/test-hsk2-de1-r1-bank.jpg", "isExample": true, "fixedOrder": true, "section": "read", "part": 1},
+    {"kind": "read", "prompt": "Wèi, diànnǎo chū wèntí le, bù néng shàngwǎng le.\n喂，电脑出问题了，不能上网了。", "options": ["A", "B", "C", "D", "E", "F"], "answer": "B", "image": "assets/mockexam/test-hsk2-de1-r1-bank.jpg", "fixedOrder": true, "section": "read", "part": 1},
+    {"kind": "read", "prompt": "Kěyǐ hé wǒ yìqǐ tiào gè wǔ ma?\n可以和我一起跳个舞吗？", "options": ["A", "B", "C", "D", "E", "F"], "answer": "E", "image": "assets/mockexam/test-hsk2-de1-r1-bank.jpg", "fixedOrder": true, "section": "read", "part": 1},
+    {"kind": "read", "prompt": "Zhè zhī xiǎo māo de yǎnjing shì lǜsè de.\n这只小猫的眼睛是绿色的。", "options": ["A", "B", "C", "D", "E", "F"], "answer": "A", "image": "assets/mockexam/test-hsk2-de1-r1-bank.jpg", "fixedOrder": true, "section": "read", "part": 1},
+    {"kind": "read", "prompt": "Zhège yào yì tiān chī sān cì.\n这个药一天吃三次。", "options": ["A", "B", "C", "D", "E", "F"], "answer": "C", "image": "assets/mockexam/test-hsk2-de1-r1-bank.jpg", "fixedOrder": true, "section": "read", "part": 1},
+    {"kind": "read", "prompt": "Nàlǐ bù néng yóuyǒng, búyào guòqù!\n那里不能游泳，不要过去！", "options": ["A", "B", "C", "D", "E", "F"], "answer": "F", "image": "assets/mockexam/test-hsk2-de1-r1-bank.jpg", "fixedOrder": true, "section": "read", "part": 1},
+    // ===== 阅读 Part 2 (Q31-35): chọn từ điền chỗ trống =====
+    {"kind": "read", "prompt": "Wǒ lái zhèlǐ yǐjīng sān nián ＿＿ le.\n我来这里已经三年（　　）了。", "options": ["A　跟", "B　打车", "C　从小", "D　楼", "E　多", "F　远"], "answer": "E　多", "isExample": true, "fixedOrder": true, "section": "read", "part": 2},
+    {"kind": "read", "prompt": "Tā ＿＿ jiù ài yùndòng.\n他（　　）就爱运动。", "options": ["A　跟", "B　打车", "C　从小", "D　楼", "E　多", "F　远"], "answer": "C　从小", "fixedOrder": true, "section": "read", "part": 2},
+    {"kind": "read", "prompt": "Zhōngguó zěnmeyàng? Kuài ＿＿ wǒ shuōshuo.\n中国怎么样？快（　　）我说说。", "options": ["A　跟", "B　打车", "C　从小", "D　楼", "E　多", "F　远"], "answer": "A　跟", "fixedOrder": true, "section": "read", "part": 2},
+    {"kind": "read", "prompt": "Nǐ chūláile ma? Wǒ dào ＿＿ xià le.\n你出来了吗？我到（　　）下了。", "options": ["A　跟", "B　打车", "C　从小", "D　楼", "E　多", "F　远"], "answer": "D　楼", "fixedOrder": true, "section": "read", "part": 2},
+    {"kind": "read", "prompt": "Nǐ yíhuìr zěnme qù shāngdiàn?\nA：你一会儿怎么去商店？\nWǒ ＿＿ qù.\nB：我（　　）去。", "options": ["A　跟", "B　打车", "C　从小", "D　楼", "E　多", "F　远"], "answer": "B　打车", "fixedOrder": true, "section": "read", "part": 2},
+    {"kind": "read", "prompt": "Zhège xīn kāi de diànyǐngyuàn zài nǎr?\nA：这个新开的电影院在哪儿？\nLí nǐ jiā bù ＿＿, zǒulù shíjǐ fēnzhōng.\nB：离你家不（　　），走路十几分钟。", "options": ["A　跟", "B　打车", "C　从小", "D　楼", "E　多", "F　远"], "answer": "F　远", "fixedOrder": true, "section": "read", "part": 2},
+    // ===== 阅读 Part 3 (Q36-45): ghép câu (36-40: A-F, 41-45: A-E) =====
+    {"kind": "read", "prompt": "Tā chūqù le, yíhuìr jiù huílái.\n他出去了，一会儿就回来。", "options": ["A　谁在外面？怎么不进来？", "B　我姓“高”，我叫“高汉文”。", "C　所以现在还不能住。", "D　时间还早呢，11点到就可以。", "E　李老师在哪儿？你看见他了吗？", "F　我最大的爱好是唱歌，你呢？"], "answer": "E　李老师在哪儿？你看见他了吗？", "isExample": true, "fixedOrder": true, "section": "read", "part": 3},
+    {"kind": "read", "prompt": "Nǐ màn yìdiǎnr, bié pǎo le.\n你慢一点儿，别跑了。", "options": ["A　谁在外面？怎么不进来？", "B　我姓“高”，我叫“高汉文”。", "C　所以现在还不能住。", "D　时间还早呢，11点到就可以。", "E　李老师在哪儿？你看见他了吗？", "F　我最大的爱好是唱歌，你呢？"], "answer": "D　时间还早呢，11点到就可以。", "fixedOrder": true, "section": "read", "part": 3},
+    {"kind": "read", "prompt": "Suīrán wǒ shì wàiguó rén, dàn wǒ yǒu yí gè Zhōngwén míngzi.\n虽然我是外国人，但我有一个中文名字。", "options": ["A　谁在外面？怎么不进来？", "B　我姓“高”，我叫“高汉文”。", "C　所以现在还不能住。", "D　时间还早呢，11点到就可以。", "E　李老师在哪儿？你看见他了吗？", "F　我最大的爱好是唱歌，你呢？"], "answer": "B　我姓“高”，我叫“高汉文”。", "fixedOrder": true, "section": "read", "part": 3},
+    {"kind": "read", "prompt": "Shì wǒ, bāng wǒ kāi yíxià mén.\n是我，帮我开一下门。", "options": ["A　谁在外面？怎么不进来？", "B　我姓“高”，我叫“高汉文”。", "C　所以现在还不能住。", "D　时间还早呢，11点到就可以。", "E　李老师在哪儿？你看见他了吗？", "F　我最大的爱好是唱歌，你呢？"], "answer": "A　谁在外面？怎么不进来？", "fixedOrder": true, "section": "read", "part": 3},
+    {"kind": "read", "prompt": "Wǒ xǐhuan dúshū, měi tiān dōu yào dú bàn xiǎoshí.\n我喜欢读书，每天都要读半小时。", "options": ["A　谁在外面？怎么不进来？", "B　我姓“高”，我叫“高汉文”。", "C　所以现在还不能住。", "D　时间还早呢，11点到就可以。", "E　李老师在哪儿？你看见他了吗？", "F　我最大的爱好是唱歌，你呢？"], "answer": "F　我最大的爱好是唱歌，你呢？", "fixedOrder": true, "section": "read", "part": 3},
+    {"kind": "read", "prompt": "Zhège fángjiān li yǒu zhuō yǐ, dànshì méiyǒu chuáng.\n这个房间里有桌椅，但是没有床。", "options": ["A　谁在外面？怎么不进来？", "B　我姓“高”，我叫“高汉文”。", "C　所以现在还不能住。", "D　时间还早呢，11点到就可以。", "E　李老师在哪儿？你看见他了吗？", "F　我最大的爱好是唱歌，你呢？"], "answer": "C　所以现在还不能住。", "fixedOrder": true, "section": "read", "part": 3},
+    {"kind": "read", "prompt": "Nǐ jīngcháng chūguó lǚyóu ma?\n你经常出国旅游吗？", "options": ["A　我记得是360元。", "B　你的新工作怎么样？", "C　一年两三次吧。", "D　就是“很高兴”。", "E　从手机上看，他已经到了，我打个电话问问。"], "answer": "C　一年两三次吧。", "fixedOrder": true, "section": "read", "part": 3},
+    {"kind": "read", "prompt": "Nǐ gàosu lǎoshī, “kuàilè” shì shénme yìsi?\n你告诉老师，“快乐”是什么意思？", "options": ["A　我记得是360元。", "B　你的新工作怎么样？", "C　一年两三次吧。", "D　就是“很高兴”。", "E　从手机上看，他已经到了，我打个电话问问。"], "answer": "D　就是“很高兴”。", "fixedOrder": true, "section": "read", "part": 3},
+    {"kind": "read", "prompt": "Nǐ jiào de chūzūchē zěnme hái méi lái?\n你叫的出租车怎么还没来？", "options": ["A　我记得是360元。", "B　你的新工作怎么样？", "C　一年两三次吧。", "D　就是“很高兴”。", "E　从手机上看，他已经到了，我打个电话问问。"], "answer": "E　从手机上看，他已经到了，我打个电话问问。", "fixedOrder": true, "section": "read", "part": 3},
+    {"kind": "read", "prompt": "Nàge bāo duōshao qián?\n那个包多少钱？", "options": ["A　我记得是360元。", "B　你的新工作怎么样？", "C　一年两三次吧。", "D　就是“很高兴”。", "E　从手机上看，他已经到了，我打个电话问问。"], "answer": "A　我记得是360元。", "fixedOrder": true, "section": "read", "part": 3},
+    {"kind": "read", "prompt": "Hěn lèi, měi tiān cóng zǎo máng dào wǎn.\n很累，每天从早忙到晚。", "options": ["A　我记得是360元。", "B　你的新工作怎么样？", "C　一年两三次吧。", "D　就是“很高兴”。", "E　从手机上看，他已经到了，我打个电话问问。"], "answer": "B　你的新工作怎么样？", "fixedOrder": true, "section": "read", "part": 3},
+    // ===== 阅读 Part 4 (Q46-50): đọc đoạn ngắn + chọn đáp án =====
+    {"kind": "read", "prompt": "Wǒ ài tiàowǔ, dàn tiào de bú tài hǎo.\n我爱跳舞，但跳得不太好。\n★ 他：", "options": ["A　跳得好", "B　喜欢跳舞", "C　是小学生"], "answer": "B　喜欢跳舞", "isExample": true, "fixedOrder": true, "section": "read", "part": 4},
+    {"kind": "read", "prompt": "Zhè kuài shǒubiǎo shì bàba gěi wǒ mǎi de, suīrán piányi, dànshì hěn hǎokàn.\n这块手表是爸爸给我买的，虽然便宜，但是很好看。\n★ 那块手表：", "options": ["A　不便宜", "B　不见了", "C　是爸爸送的"], "answer": "C　是爸爸送的", "fixedOrder": true, "section": "read", "part": 4},
+    {"kind": "read", "prompt": "Gēge kǎoshàng dàxué le. Jiā li rén dōu hěn gāoxìng, zuì gāoxìng de jiù shì yéye.\n哥哥考上大学了。家里人都很高兴，最高兴的就是爷爷。\n★ 家里人因为谁高兴？", "options": ["A　哥哥", "B　爷爷", "C　弟弟"], "answer": "A　哥哥", "fixedOrder": true, "section": "read", "part": 4},
+    {"kind": "read", "prompt": "Zhè běn shū li xiě le, Fēiyú shì “yú”, bú shì “niǎo”, suǒyǐ tā bú huì fēi.\n这本书里写了，飞鱼是“鱼”，不是“鸟”，所以它不会飞。\n★ 他们在说飞鱼：", "options": ["A　头大不大", "B　会不会飞", "C　游得快不快"], "answer": "B　会不会飞", "fixedOrder": true, "section": "read", "part": 4},
+    {"kind": "read", "prompt": "Shíjiān guò de zhēn kuài a! Guòle jīntiān, nǐ jiù 18 suì le. Zài wǒ yǎn li, nǐ hái shì gè xiǎoháir ne.\n时间过得真快啊！过了今天，你就18岁了。在我眼里，你还是个小孩儿呢。\n★ 他们最可能在做什么？", "options": ["A　看病", "B　过生日", "C　吃水果"], "answer": "B　过生日", "fixedOrder": true, "section": "read", "part": 4},
+    {"kind": "read", "prompt": "Jiějie, wǒ xué Zhōngwén hǎo cháng shíjiān le, dàn Hànzì háishi xiě de bú tài hǎo, nǐ kěyǐ jiāojiao wǒ ma?\n姐姐，我学中文好长时间了，但汉字还是写得不太好，你可以教教我吗？\n★ 说话人让姐姐教他：", "options": ["A　踢球", "B　做饭", "C　写汉字"], "answer": "C　写汉字", "fixedOrder": true, "section": "read", "part": 4},
+    // ===== 书写 Part 1 (Q51-55): chọn bộ phận còn thiếu của chữ =====
+    {"kind": "fill", "prompt": "✍️ Ví dụ: 亻么 (shén me)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "E　十", "isExample": true, "fixedOrder": true, "boxWord": [{"hanzi": "亻", "pinyin": "shén", "blank": true, "missingSide": "right"}, {"hanzi": "么", "pinyin": "me"}], "section": "write", "part": 1},
+    {"kind": "fill", "prompt": "✍️ 写宀 (xiě zì)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "B　子", "fixedOrder": true, "boxWord": [{"hanzi": "写", "pinyin": "xiě"}, {"hanzi": "宀", "pinyin": "zì", "blank": true, "missingSide": "bottom"}], "section": "write", "part": 1},
+    {"kind": "fill", "prompt": "✍️ 辶样 (zhè yàng)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "D　文", "fixedOrder": true, "boxWord": [{"hanzi": "辶", "pinyin": "zhè", "blank": true, "missingSide": "right"}, {"hanzi": "样", "pinyin": "yàng"}], "section": "write", "part": 1},
+    {"kind": "fill", "prompt": "✍️ 房门 (fáng jiān)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "C　日", "fixedOrder": true, "boxWord": [{"hanzi": "房", "pinyin": "fáng"}, {"hanzi": "门", "pinyin": "jiān", "blank": true, "missingSide": "bottom"}], "section": "write", "part": 1},
+    {"kind": "fill", "prompt": "✍️ 小日 (xiǎo shí)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "A　寸", "fixedOrder": true, "boxWord": [{"hanzi": "小", "pinyin": "xiǎo"}, {"hanzi": "日", "pinyin": "shí", "blank": true, "missingSide": "right"}], "section": "write", "part": 1},
+    {"kind": "fill", "prompt": "✍️ 殳有 (méi yǒu)", "options": ["A　寸", "B　子", "C　日", "D　文", "E　十", "F　氵"], "answer": "F　氵", "fixedOrder": true, "boxWord": [{"hanzi": "殳", "pinyin": "méi", "blank": true, "missingSide": "left"}, {"hanzi": "有", "pinyin": "yǒu"}], "section": "write", "part": 1},
+    // ===== 书写 Part 2 (Q56-60): nhìn pinyin gõ chữ Hán vào chỗ trống =====
+    {"kind": "type", "prompt": "你想喝茶还（　）喝咖啡？", "options": [], "answer": "是", "isExample": true, "pinyinHint": "shi", "section": "write", "part": 2},
+    {"kind": "type", "prompt": "我还在路上，我（　）车坏了。", "options": [], "answer": "的", "pinyinHint": "de", "section": "write", "part": 2},
+    {"kind": "type", "prompt": "你（　）以在网上买机票。", "options": [], "answer": "可", "pinyinHint": "kě", "section": "write", "part": 2},
+    {"kind": "type", "prompt": "我不（　）意思让朋友帮忙。", "options": [], "answer": "好", "pinyinHint": "hǎo", "section": "write", "part": 2},
+    {"kind": "type", "prompt": "开（　）后的第一个星期就要考试。", "options": [], "answer": "学", "pinyinHint": "xué", "section": "write", "part": 2},
+    {"kind": "type", "prompt": "儿子，（　）完手再吃苹果吧。", "options": [], "answer": "洗", "pinyinHint": "xǐ", "section": "write", "part": 2},
+  ],
+  audio: "assets/audio/test-hsk2-de1/mock-nghe.mp3",
+};
+
 // =====================================================================
 // "TEST TỔNG HỢP" trong mục Ôn tập tổng hợp (Bước 2 · thẻ thứ 5). Khoá là key của REVIEW_GROUPS
 // (yct1..yct6 / hsk1 / hsk2 / hsk3 / hsk4). Cấp nào chưa khai báo ở đây thì thẻ vẫn hiện nhưng báo "đang biên soạn".
