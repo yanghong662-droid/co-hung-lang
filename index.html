@@ -3294,6 +3294,7 @@ LEVEL_TESTS["HSK 2"] = {
     {"kind": "type", "prompt": "儿子，（　）完手再吃苹果吧。", "options": [], "answer": "洗", "pinyinHint": "xǐ", "section": "write", "part": 2},
   ],
   audio: "assets/audio/test-hsk2-de1/mock-nghe.mp3",
+  timeLimitMin: 60, // ĐỒNG HỒ ĐẾM NGƯỢC: 60 phút, tính từ lúc học sinh bấm "Bắt đầu làm bài"
 };
 
 // =====================================================================
@@ -14940,6 +14941,7 @@ const LESSONS = [
   const elViewTestDetail = document.getElementById("view-test-detail");
 
   function showView(name) {
+    if (name !== "testDetail") { try { stopMockTimer(); } catch (e) {} }
     elViewHome.classList.toggle("hidden", name !== "home");
     elViewProgram.classList.toggle("hidden", name !== "program");
     elViewLesson.classList.toggle("hidden", name !== "lesson");
@@ -15507,6 +15509,7 @@ const LESSONS = [
         mockExam: testData.quiz,
         mockExamAudio: testData.audio || "",
         isReview: false,
+        timeLimitMin: testData.timeLimitMin || 0,
       };
       moveMockExamPanelInto(body);
       buildMockExam();
@@ -22213,6 +22216,96 @@ const LESSONS = [
     document.getElementById("btn-mock-resume-reset").onclick = () => {
       if (!window.confirm("Xoá bài đang làm dở và làm lại từ đầu?")) return;
       clearMockProgress();
+      clearMockTimer();
+      buildMockExam();
+    };
+  }
+
+  /* ---------- ĐỒNG HỒ ĐẾM NGƯỢC (bài có "timeLimitMin", vd Test HSK 2: 60 phút) ----------
+     Bắt đầu tính khi học sinh bấm "Bắt đầu làm bài". Giờ bắt đầu lưu trong trình
+     duyệt nên tải lại trang / thoát ra vào lại vẫn chạy tiếp, không đếm lại.
+     Còn 5 phút → đồng hồ đỏ. Hết giờ → tự động nộp bài. */
+  const MOCK_TIMER_PREFIX = "cohunglang_mocktimer_";
+  let mockTimerInterval = null;
+  function mockTimerKey() { const k = mockProgressKey(); return k ? MOCK_TIMER_PREFIX + k.slice(MOCK_PROGRESS_PREFIX.length) : null; }
+  function getMockTimerStart() { const k = mockTimerKey(); if (!k) return 0; try { const v = +localStorage.getItem(k); return v > 0 ? v : 0; } catch (e) { return 0; } }
+  function setMockTimerStart(t) { const k = mockTimerKey(); if (!k) return; try { localStorage.setItem(k, String(t)); } catch (e) {} }
+  function stopMockTimer() {
+    if (mockTimerInterval) { clearInterval(mockTimerInterval); mockTimerInterval = null; }
+    const el = document.getElementById("mock-timer");
+    if (el) el.style.display = "none";
+  }
+  function clearMockTimer() { stopMockTimer(); const k = mockTimerKey(); if (k) { try { localStorage.removeItem(k); } catch (e) {} } }
+  function mockTimerEl() {
+    let el = document.getElementById("mock-timer");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "mock-timer";
+      el.style.cssText = "position:fixed;top:84px;right:16px;z-index:60;padding:10px 16px;border-radius:14px;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;box-shadow:0 4px 14px rgba(0,0,0,.18);display:none;";
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+  function startMockTimerTick() {
+    stopMockTimer();
+    const start = getMockTimerStart();
+    if (!start || !state.lesson || !state.lesson.timeLimitMin) return;
+    const endAt = start + state.lesson.timeLimitMin * 60000;
+    const lessonId = state.lesson.id;
+    const el = mockTimerEl();
+    el.style.display = "block";
+    const tick = () => {
+      if (!state.lesson || state.lesson.id !== lessonId) { stopMockTimer(); return; }
+      const left = Math.max(0, endAt - Date.now());
+      const m = Math.floor(left / 60000), sec = Math.floor((left % 60000) / 1000);
+      const warn = left <= 5 * 60000;
+      el.style.background = warn ? "#d93025" : "var(--jade)";
+      el.style.color = "#fff";
+      el.innerHTML = '<i class="fa-solid fa-stopwatch" style="margin-right:6px;"></i>' + String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+      if (left <= 0) {
+        stopMockTimer();
+        if (elMockResult.classList.contains("hidden")) {
+          gradeAndShowMockResult();
+          showMockTimeUpNote();
+        } else {
+          clearMockTimer();
+        }
+      }
+    };
+    tick();
+    if (getMockTimerStart()) mockTimerInterval = setInterval(tick, 1000);
+  }
+  function showMockTimeUpNote() {
+    const box = document.createElement("div");
+    box.className = "mb-3 p-3 rounded-lg text-sm font-bold text-center";
+    box.style.cssText = "background:#fdecea;border:1px solid #f5a5a0;color:#a12a20;";
+    box.innerHTML = '<i class="fa-solid fa-bell mr-1"></i> Đã hết 60 phút làm bài — hệ thống tự động nộp bài.'.replace("60", String((state.lesson && state.lesson.timeLimitMin) || 60));
+    elMockResult.parentNode.insertBefore(box, elMockResult);
+    setTimeout(() => { try { box.remove(); } catch (e) {} }, 30000);
+  }
+  function hideMockTimedStart() { const el = document.getElementById("mock-timed-start"); if (el) el.style.display = "none"; }
+  function showMockTimedStart() {
+    stopMockTimer();
+    elMockActive.classList.add("hidden");
+    let el = document.getElementById("mock-timed-start");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "mock-timed-start";
+      el.className = "rounded-2xl border p-6 card-shadow text-center";
+      el.style.cssText = "background:var(--surface);border-color:var(--border);";
+      elMockActive.parentNode.insertBefore(el, elMockActive);
+    }
+    const mins = state.lesson.timeLimitMin;
+    const n = (state.lesson.mockExam || []).filter((q) => !q.isExample).length;
+    el.innerHTML =
+      '<i class="fa-solid fa-stopwatch text-4xl mb-3" style="color:var(--accent);"></i>' +
+      '<p class="text-lg font-extrabold mb-1" style="color:var(--jade);">Thời gian làm bài: ' + mins + ' phút</p>' +
+      '<p class="text-sm mb-1" style="color:var(--ink-soft);">Gồm ' + n + ' câu. Đồng hồ bắt đầu chạy ngay khi bấm nút bên dưới.</p>' +
+      '<p class="text-sm mb-5" style="color:var(--ink-soft);">Hết giờ, bài sẽ được <b>tự động nộp</b>.</p>' +
+      '<button type="button" id="btn-mock-timed-start" class="px-6 py-3 rounded-xl font-bold text-base" style="background:var(--accent);color:#fff;"><i class="fa-solid fa-play mr-1.5"></i>Bắt đầu làm bài</button>';
+    el.style.display = "block";
+    document.getElementById("btn-mock-timed-start").onclick = () => {
+      setMockTimerStart(Date.now());
       buildMockExam();
     };
   }
@@ -22240,6 +22333,12 @@ const LESSONS = [
       return;
     }
     elMockEmpty.classList.add("hidden");
+    // Bài có giới hạn thời gian: chưa bấm "Bắt đầu làm bài" thì hiện màn hình chờ, chưa tính giờ.
+    if (state.lesson && state.lesson.timeLimitMin && !getMockTimerStart()) {
+      showMockTimedStart();
+      return;
+    }
+    hideMockTimedStart();
     elMockActive.classList.remove("hidden");
     // Khôi phục bài đang làm dở (nếu có) — xem "TỰ LƯU BÀI ĐANG LÀM" ở trên.
     mockProgressSubmitted = false;
@@ -22255,6 +22354,7 @@ const LESSONS = [
     }
     showMockResumeNote(!!savedProg);
     renderMockQuestion();
+    if (state.lesson && state.lesson.timeLimitMin) startMockTimerTick(); else stopMockTimer();
     try { showMyEssayGrades(); } catch (e) {}
   }
 
@@ -22581,9 +22681,10 @@ const LESSONS = [
     if (emptyEssay && !window.confirm("Bạn chưa viết xong phần 书写 (viết bài). Vẫn nộp bài?")) return;
     gradeAndShowMockResult();
   });
-  btnMockRestart.addEventListener("click", () => { clearMockProgress(); buildMockExam(); });
+  btnMockRestart.addEventListener("click", () => { clearMockProgress(); clearMockTimer(); buildMockExam(); });
 
   function gradeAndShowMockResult() {
+    if (state.lesson && state.lesson.timeLimitMin) clearMockTimer();
     if (mockAudioEl) { mockAudioEl.pause(); }
     const items = state.lesson.mockExam;
     const scoredIdx = [];
