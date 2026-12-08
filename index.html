@@ -25040,7 +25040,7 @@ const LESSONS = [
       { label: "Test học phần YCT", prefix: "test_yct", count: YCT_LEVEL_COUNT },
       { label: "Test học phần HSK 3.0", prefix: "test_hsk", count: HSK_LEVEL_COUNT },
     ];
-    return groups
+    return '<optgroup label="Trung cấp"><option value="tc1">Trung cấp · TC1</option><option value="tc2">Trung cấp · TC2</option></optgroup>' + groups
       .map((g) => {
         let opts = "";
         for (let i = 1; i <= g.count; i++) opts += '<option value="' + g.prefix + i + '">' + g.label + " " + i + "</option>";
@@ -25048,8 +25048,7 @@ const LESSONS = [
       })
       .join("") +
       '<optgroup label="Luyện nghe"><option value="listen_nguam">Luyện nghe · Ngữ âm</option><option value="listen_nghesocap">Luyện nghe · Nghe SC(I)</option><option value="listen_nghesc2">Luyện nghe · Nghe SC(II)</option></optgroup>' +
-      '<optgroup label="HSK 2.0 (học)"><option value="hsk2v2">HSK 2.0 · HSK 2</option><option value="hsk2v4">HSK 2.0 · HSK 4</option><option value="hsk2v5">HSK 2.0 · HSK 5</option><option value="hsk2v6">HSK 2.0 · HSK 6</option></optgroup>' +
-      '<optgroup label="Trung cấp"><option value="tc1">Trung cấp · TC1</option><option value="tc2">Trung cấp · TC2</option></optgroup>';
+      '<optgroup label="HSK 2.0 (học)"><option value="hsk2v2">HSK 2.0 · HSK 2</option><option value="hsk2v4">HSK 2.0 · HSK 4</option><option value="hsk2v5">HSK 2.0 · HSK 5</option><option value="hsk2v6">HSK 2.0 · HSK 6</option></optgroup>';
   })();
 
   const elAdminBulkMsg = document.getElementById("admin-bulk-msg");
