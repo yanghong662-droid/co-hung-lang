@@ -23717,8 +23717,25 @@ const LESSONS = [
       }
       return "";
     }).join("");
+    // Tổng cả bài (thang 10): câu máy chấm đúng (1 điểm/câu) + điểm viết (0–2 điểm/câu); bài/câu chưa làm tính 0.
+    var autoOk = 0, autoMax = tcAutoTotal(l), wMax = 0, wGot = 0, pending = 0;
+    l.exercises.forEach(function (ex, i) {
+      var key = tcExNo(ex, i), p = parts[key];
+      if (TC_AUTO[ex.type] && p && typeof p.ok === "number") autoOk += p.ok;
+      if (ex.type === "write") {
+        wMax += 2 * ex.items.length;
+        essays.filter(function (e) { return String(e.num).split(".")[0] === key; }).forEach(function (e) {
+          var gr = email ? essayGradeOf(email, lessonId, r.lastAttemptAt, e.num) : null, n = gr ? parseFloat(gr.score) : NaN;
+          if (isFinite(n)) wGot += Math.min(2, Math.max(0, n)); else pending++;
+        });
+      }
+    });
+    var maxAll = autoMax + wMax, total10 = maxAll ? Math.round(((autoOk + wGot) / maxAll) * 100) / 10 : 0;
+    var totalLine = '<div class="mt-1 pt-1 text-sm font-extrabold" style="border-top:1px solid var(--border); color:var(--accent-strong);">🎯 Tổng cả bài: ' + total10 + "/10</div>" +
+      '<div style="color:var(--ink-soft);">Máy chấm: ' + autoOk + "/" + autoMax + " câu đúng" + (wMax ? " · Viết: " + Math.round(wGot * 10) / 10 + "/" + wMax + " điểm (0–2 điểm/câu)" : "") + "</div>" +
+      (pending ? '<div style="color:var(--accent);">⏳ Còn ' + pending + " câu viết chưa chấm — tổng sẽ thay đổi sau khi chấm.</div>" : "");
     return '<div class="dash-tc-overview text-xs mt-1 mb-1 p-2 rounded-lg" style="background:var(--surface-alt); border:1px solid var(--border); white-space:normal; line-height:1.7;">' +
-      '<div class="font-bold" style="color:var(--jade);">📊 Kết quả từng bài:</div>' + rows +
+      '<div class="font-bold" style="color:var(--jade);">📊 Kết quả từng bài:</div>' + rows + totalLine +
       '<div class="mt-1" style="color:var(--ink-faint);">Bấm vào từng bài để xem chi tiết từng câu.</div></div>';
   }
   function dashPartScoreCell(s, part, email, lessonId) {
@@ -23751,7 +23768,7 @@ const LESSONS = [
         var gr = email ? essayGradeOf(email, lessonId, r.lastAttemptAt, e.num) : null;
         var form = email
           ? '<div class="essay-grade-form mt-2" data-email="' + escapeHtml(email) + '" data-lesson="' + escapeHtml(lessonId) + '" data-at="' + escapeHtml(r.lastAttemptAt || "") + '" data-num="' + escapeHtml(String(e.num || "")) + '" style="white-space:normal;">' +
-            '<input type="text" class="eg-score px-2 py-1 rounded border text-sm" style="width:6rem; border-color:var(--border); background:var(--surface);" placeholder="Điểm" value="' + escapeHtml(gr ? gr.score : "") + '">' +
+            '<input type="text" class="eg-score px-2 py-1 rounded border text-sm" style="width:6rem; border-color:var(--border); background:var(--surface);" placeholder="0–2" value="' + escapeHtml(gr ? gr.score : "") + '">' +
             '<textarea class="eg-comment w-full mt-1 px-2 py-1 rounded border text-sm" rows="3" style="border-color:var(--border); background:var(--surface);" placeholder="Nhận xét cho học sinh...">' + escapeHtml(gr ? gr.comment : "") + "</textarea>" +
             '<button type="button" class="eg-save mt-1 text-xs font-bold px-3 py-1 rounded" style="background:var(--accent); color:#fff;">Lưu điểm</button> <span class="eg-msg text-xs"></span></div>'
           : "";
