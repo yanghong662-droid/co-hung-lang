@@ -23768,7 +23768,7 @@ const LESSONS = [
         var gr = email ? essayGradeOf(email, lessonId, r.lastAttemptAt, e.num) : null;
         var form = email
           ? '<div class="essay-grade-form mt-2" data-email="' + escapeHtml(email) + '" data-lesson="' + escapeHtml(lessonId) + '" data-at="' + escapeHtml(r.lastAttemptAt || "") + '" data-num="' + escapeHtml(String(e.num || "")) + '" style="white-space:normal;">' +
-            '<input type="text" class="eg-score px-2 py-1 rounded border text-sm" style="width:6rem; border-color:var(--border); background:var(--surface);" placeholder="0–2" value="' + escapeHtml(gr ? gr.score : "") + '">' +
+            '<input type="text" class="eg-score px-2 py-1 rounded border text-sm" style="width:6rem; border-color:var(--border); background:var(--surface);" placeholder="' + (String(lessonId).indexOf("__tc__") === 0 ? "0–2" : "Điểm") + '" value="' + escapeHtml(gr ? gr.score : "") + '">' +
             '<textarea class="eg-comment w-full mt-1 px-2 py-1 rounded border text-sm" rows="3" style="border-color:var(--border); background:var(--surface);" placeholder="Nhận xét cho học sinh...">' + escapeHtml(gr ? gr.comment : "") + "</textarea>" +
             '<button type="button" class="eg-save mt-1 text-xs font-bold px-3 py-1 rounded" style="background:var(--accent); color:#fff;">Lưu điểm</button> <span class="eg-msg text-xs"></span></div>'
           : "";
