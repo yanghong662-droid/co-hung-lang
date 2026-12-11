@@ -23672,6 +23672,55 @@ const LESSONS = [
     }
     return out;
   }
+  // Trung cấp: tổng quan TỪNG BÀI (Bài 1, 2, 3…) của 1 học sinh + bấm mở xem từng câu (đáp án HS / đáp án đúng).
+  function dashTcOverview(r, lessonId, email) {
+    var l = null;
+    Object.keys(TC_LESSONS).forEach(function (b) { TC_LESSONS[b].forEach(function (x) { if ("__tc__" + x.id === lessonId) l = x; }); });
+    if (!l || !r) return "";
+    var parts = r.parts || {}, essays = r.lastEssays || [];
+    var esc = escapeHtml, strip = function (t) { return String(t || "").replace(/<br\s*\/?>/g, " / ").replace(/<[^>]+>/g, ""); };
+    var rows = l.exercises.map(function (ex, i) {
+      var key = tcExNo(ex, i), p = parts[key], title = "Bài " + key;
+      if (TC_AUTO[ex.type]) {
+        if (!p || typeof p.ok !== "number") return '<div style="color:var(--ink-faint);">• ' + title + ": chưa nộp</div>";
+        var pct = p.total ? p.ok / p.total : 0, col = pct >= 0.8 ? "var(--jade)" : pct >= 0.5 ? "var(--accent)" : "#b4533c";
+        var ans = p.ans || [], k = 0, lines = [];
+        ex.items.forEach(function (it, j) {
+          var q, mine, right, ok;
+          if (ex.type === "select") {
+            var n = it[1].length, got = ans.slice(k, k + n); k += n;
+            var used = [];
+            ok = got.every(function (v, m) { var alts = String(it[1][m]).split("|"); var y = !!v && alts.indexOf(v) >= 0 && used.indexOf(v) < 0; if (y) used.push(v); return y; });
+            q = strip(it[0]); mine = got.map(function (v) { return v || "—"; }).join(" / "); right = it[1].map(function (a) { return String(a).split("|")[0]; }).join(" / ");
+          } else {
+            var v = ans[j] == null ? "" : String(ans[j]);
+            var fmt = function (x) { return x === "" ? "—" : ex.type === "tf" ? (x === "1" ? "✓" : "✗") : ex.type === "mcq" ? "ABCD"[+x] + ". " + strip(it[1][+x]) : strip(ex.groups[+x]); };
+            var a = ex.type === "tf" ? (it[1] ? "1" : "0") : String(ex.type === "mcq" ? it[2] : it[1]);
+            ok = v === a; q = strip(it[0]); mine = fmt(v); right = fmt(a);
+          }
+          lines.push('<div style="padding:2px 0; border-bottom:1px dashed var(--border);">' + (ok ? '<b style="color:var(--jade);">✔</b>' : '<b style="color:#c0392b;">✘</b>') +
+            " (" + (j + 1) + ") " + (ex.passage ? "" : '<span class="font-hanzi">' + esc(q.length > 80 ? q.slice(0, 80) + "…" : q) + "</span>") +
+            '<br><span style="color:var(--ink-soft);">HS chọn:</span> <span class="font-hanzi">' + esc(mine) + "</span>" +
+            (ok ? "" : ' · <span style="color:var(--ink-soft);">Đáp án:</span> <b class="font-hanzi" style="color:var(--jade);">' + esc(right) + "</b>") + "</div>");
+        });
+        return '<details><summary>• ' + title + ': <b style="color:' + col + ';">' + p.ok + "/" + p.total + "</b> câu đúng</summary>" +
+          '<div class="dash-essay-body" style="white-space:normal;">' + lines.join("") + "</div></details>";
+      }
+      if (ex.type === "write") {
+        var es = essays.filter(function (e) { return String(e.num).split(".")[0] === key; });
+        if (!es.length) return '<div style="color:var(--ink-faint);">• ' + title + " (viết): chưa gửi</div>";
+        var g = 0, sum = 0, hasNum = false;
+        es.forEach(function (e) { var gr = email ? essayGradeOf(email, lessonId, r.lastAttemptAt, e.num) : null; if (gr) { g++; var n = parseFloat(gr.score); if (isFinite(n)) { sum += n; hasNum = true; } } });
+        return '<div>• ' + title + " (viết): đã gửi " + es.length + " câu · " +
+          (g === es.length ? '<span style="color:var(--jade);">✅ đã chấm' + (hasNum ? " — " + Math.round(sum * 10) / 10 + " điểm" : "") + "</span>"
+            : '<span style="color:var(--accent);">⏳ đã chấm ' + g + "/" + es.length + "</span>") + "</div>";
+      }
+      return "";
+    }).join("");
+    return '<div class="dash-tc-overview text-xs mt-1 mb-1 p-2 rounded-lg" style="background:var(--surface-alt); border:1px solid var(--border); white-space:normal; line-height:1.7;">' +
+      '<div class="font-bold" style="color:var(--jade);">📊 Kết quả từng bài:</div>' + rows +
+      '<div class="mt-1" style="color:var(--ink-faint);">Bấm vào từng bài để xem chi tiết từng câu.</div></div>';
+  }
   function dashPartScoreCell(s, part, email, lessonId) {
     var r = part === "quiz" ? s : s && s[part];
     var prog = "";
@@ -23695,6 +23744,7 @@ const LESSONS = [
     if (part === "mockexam" && r.listenTotal) {
       out += ' <span class="text-xs" style="color:var(--ink-faint);">· đã làm ' + r.listenDone + "/" + r.listenTotal + " bài nhỏ</span>";
     }
+    if (part === "mockexam" && String(lessonId || "").indexOf("__tc__") === 0) out += dashTcOverview(r, lessonId, email);
     if (part === "mockexam" && Array.isArray(r.lastEssays) && r.lastEssays.length) {
       out += '<div class="dash-essay">' + r.lastEssays.map(function (e) {
         var t = String(e.text || "");
