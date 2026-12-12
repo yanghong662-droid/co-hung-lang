@@ -21352,7 +21352,7 @@ const LESSONS = [
     let h = "";
     const tx = (zh, py) => '<span class="block font-hanzi text-xl leading-snug">' + zh + '</span>' + (py ? '<span class="block text-sm" style="color:var(--accent-strong);">' + py + "</span>" : "");
     bt.parts.forEach((pt) => {
-      const two = !!pt.audio; // phần nghe: 2 câu / hàng
+      const two = pt.opts === "tf" && pt.items.some((it) => it.img); // bài Đúng–Sai có tranh: 2 câu / hàng
       h += '<div class="rounded-2xl border p-4 sm:p-6 card-shadow" style="background:var(--surface); border-color:var(--border);">' +
         '<h3 class="text-lg font-extrabold mb-3" style="color:var(--jade);">' + pt.title + "</h3>" +
         (pt.audio ? '<audio controls preload="none" class="w-full mb-3" src="' + pt.audio + '"></audio>' : "") +
