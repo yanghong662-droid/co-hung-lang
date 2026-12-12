@@ -21352,16 +21352,18 @@ const LESSONS = [
     let h = "";
     const tx = (zh, py) => '<span class="block font-hanzi text-xl leading-snug">' + zh + '</span>' + (py ? '<span class="block text-sm" style="color:var(--accent-strong);">' + py + "</span>" : "");
     bt.parts.forEach((pt) => {
+      const two = !!pt.audio; // phần nghe: 2 câu / hàng
       h += '<div class="rounded-2xl border p-4 sm:p-6 card-shadow" style="background:var(--surface); border-color:var(--border);">' +
         '<h3 class="text-lg font-extrabold mb-3" style="color:var(--jade);">' + pt.title + "</h3>" +
         (pt.audio ? '<audio controls preload="none" class="w-full mb-3" src="' + pt.audio + '"></audio>' : "") +
         (pt.bankImg ? '<img src="' + pt.bankImg + '" alt="" class="rounded-xl border mb-3 w-full" style="border-color:var(--border); max-width:640px;">' : "") +
         (pt.bankText ? '<div class="flex flex-wrap gap-x-6 gap-y-2 mb-3 p-3 rounded-xl" style="background:var(--blue-soft);">' + pt.bankText.map((o) => '<div class="flex items-start gap-2"><b class="text-lg">' + o[0] + "</b><div>" + tx(o[1], o[2]) + "</div></div>").join("") + "</div>" : "") +
-        pt.items.map((it, i) => '<div class="bt-row flex items-center gap-3 flex-wrap py-3 border-b" style="border-color:var(--border);" data-ans="' + pt.ans[i] + '"><span class="font-bold text-lg w-8">' + (pt.start + i) + ".</span>" +
-          (it.img ? '<img src="' + it.img + '" alt="" class="rounded-lg border" style="border-color:var(--border); max-height:150px; max-width:min(100%,520px);">' : "") +
+        (two ? '<div class="grid md:grid-cols-2 gap-x-6">' : "") +
+        pt.items.map((it, i) => '<div class="bt-row flex items-center gap-3 py-3 border-b' + (two ? "" : " flex-wrap") + '" style="border-color:var(--border);" data-ans="' + pt.ans[i] + '"><span class="font-bold text-lg w-8 shrink-0">' + (pt.start + i) + ".</span>" +
+          (it.img ? '<img src="' + it.img + '" alt="" class="rounded-lg border" style="border-color:var(--border); ' + (two ? "flex:1 1 0; min-width:0; max-height:130px; object-fit:contain; object-position:left;" : "max-height:150px; max-width:min(100%,520px);") + '">' : "") +
           (it.zh ? '<div class="flex-1 min-w-[220px]">' + tx(it.zh, it.py) + (it.zh2 ? '<div class="mt-1">' + tx(it.zh2, it.py2) + "</div>" : "") + "</div>" : "") +
-          '<div class="flex items-center gap-2">' + OPT[pt.opts].map((o) => '<button type="button" class="bt-opt w-12 h-11 rounded-full border text-lg font-bold" data-v="' + o + '" style="border-color:var(--border); background:var(--surface);">' + o + "</button>").join("") +
-          '<span class="bt-mark font-bold ml-1"></span></div></div>').join("") + "</div>";
+          '<div class="flex items-center gap-' + (two ? "1.5 shrink-0" : "2") + '">' + OPT[pt.opts].map((o) => '<button type="button" class="bt-opt ' + (two ? "w-10 h-10" : "w-12 h-11") + ' rounded-full border text-lg font-bold" data-v="' + o + '" style="border-color:var(--border); background:var(--surface);">' + o + "</button>").join("") +
+          '<span class="bt-mark font-bold ml-1"></span></div></div>').join("") + (two ? "</div>" : "") + "</div>";
     });
     h += '<div class="text-center"><p class="bt-score font-extrabold text-xl mb-3" style="color:var(--jade);"></p>' +
       '<button type="button" class="bt-submit px-6 py-2.5 rounded-full text-base font-bold text-white" style="background:var(--accent);"><i class="fa-solid fa-paper-plane mr-1"></i>Nộp bài</button> ' +
@@ -21378,7 +21380,8 @@ const LESSONS = [
         const p = r.querySelector(".bt-opt.is-picked"), a = r.getAttribute("data-ans"), right = p && p.getAttribute("data-v") === a;
         if (right) ok++;
         const m = r.querySelector(".bt-mark");
-        m.innerHTML = right ? '<span style="color:#2e9e5b;">✔ Đúng</span>' : '<span style="color:#c0392b;">✘ Sai — đáp án: ' + a + "</span>";
+        const sm = r.parentNode.classList.contains("grid");
+        m.innerHTML = right ? '<span style="color:#2e9e5b;">✔' + (sm ? "" : " Đúng") + "</span>" : '<span style="color:#c0392b;">✘' + (sm ? "" : " Sai — đáp án: " + a) + "</span>";
         r.querySelectorAll(".bt-opt").forEach((x) => { if (x.getAttribute("data-v") === a) x.style.boxShadow = "0 0 0 3px #2e9e5b"; });
       });
       done = true;
