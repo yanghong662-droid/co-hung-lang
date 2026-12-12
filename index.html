@@ -670,6 +670,12 @@
 
       <!-- Tabs -->
       <nav class="relative flex gap-1 mb-6 border-b" style="border-color:var(--border);" role="tablist" aria-label="Nội dung bài học">
+        <button type="button" data-tab="read" class="tab-btn book-tab hidden flex-1 flex items-center justify-center gap-2 px-2 py-3 text-xs sm:text-sm font-bold rounded-t-lg" role="tab" aria-selected="false">
+          <i class="fa-solid fa-book-open"></i><span>Bài đọc</span>
+        </button>
+        <button type="button" data-tab="story" class="tab-btn book-tab hidden flex-1 flex items-center justify-center gap-2 px-2 py-3 text-xs sm:text-sm font-bold rounded-t-lg" role="tab" aria-selected="false">
+          <i class="fa-solid fa-images"></i><span>Mini story</span>
+        </button>
         <button type="button" data-tab="vocab" class="tab-btn flex-1 flex items-center justify-center gap-2 px-2 py-3 text-xs sm:text-sm font-bold rounded-t-lg" role="tab" aria-selected="true">
           <i class="fa-solid fa-layer-group"></i><span>Từ vựng</span>
         </button>
@@ -681,6 +687,10 @@
         </button>
         <div id="tab-underline" class="tab-underline"></div>
       </nav>
+
+      <!-- TAB BÀI ĐỌC + MINI STORY (tranh cắt từ sách; chỉ hiện ở bài có lesson.bookRead / lesson.bookStory) -->
+      <section id="panel-read" data-panel class="hidden"></section>
+      <section id="panel-story" data-panel class="hidden"></section>
 
       <!-- TAB 1: TỪ VỰNG (FLASHCARD) -->
       <section id="panel-vocab" data-panel class="space-y-5">
@@ -5134,6 +5144,8 @@ const LESSONS = [
   // gửi PDF hoặc tự điền tiếp theo đúng khuôn của YCT 1 ở trên ----
   { id: "yct2-1", program: "yct", level: "YCT 2",
     title: "我可以坐这儿吗？", pinyin: "Wǒ kěyǐ zuò zhèr ma?", meaning: "Tôi có thể ngồi đây được không?",
+    bookRead: { img: "assets/mockexam/yct2-1-baidoc.jpg", audio: "assets/audio/yct2/yct2-1-baidoc.mp3", vocabAudio: "assets/audio/yct2/yct2-1-tumoi.mp3" },
+    bookStory: { title: "灰姑娘 (Cô bé Lọ Lem)", img: "assets/mockexam/yct2-1-ministory.jpg", audio: "assets/audio/yct2/yct2-1-ministory.mp3" },
     vocabulary: [
       { hanzi: "可以", pinyin: "kěyǐ", meaning: "Có thể, được phép", wordType: "Động từ năng nguyện", example: { hanzi: "我可以坐这儿吗？", pinyin: "Wǒ kěyǐ zuò zhèr ma?", meaning: "Tôi có thể ngồi đây được không?" } },
       { hanzi: "坐", pinyin: "zuò", meaning: "Ngồi", wordType: "Động từ", example: { hanzi: "可以。请坐。", pinyin: "Kěyǐ. Qǐng zuò.", meaning: "Được. Mời ngồi." } },
@@ -15086,8 +15098,29 @@ const LESSONS = [
     switchListenSubtab("fill");
     matchState.needsRebuild = true; // bài học đổi → lần sau mở "Nối thẻ" sẽ tạo ván mới
 
+    buildBookTabs(lesson);
     showView("lesson");
-    activateTab("vocab");
+    activateTab(lesson.bookRead ? "read" : "vocab");
+  }
+
+  // Tab "Bài đọc" (tranh sách + cột từ mới bên phải) và "Mini story" (tranh truyện) — YCT.
+  function buildBookTabs(lesson) {
+    const r = lesson.bookRead, st = lesson.bookStory;
+    document.querySelectorAll(".book-tab").forEach((b) => b.classList.toggle("hidden", !(b.dataset.tab === "read" ? r : st)));
+    const esc = (x) => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    const aud = (src, label) => src ? '<p class="text-sm font-bold mb-1" style="color:var(--jade);"><i class="fa-solid fa-headphones mr-1"></i>' + label + '</p><audio controls preload="none" class="w-full mb-4" src="' + src + '"></audio>' : "";
+    const box = (inner) => '<div class="card-shadow-lg p-4 sm:p-6 rounded-2xl mb-5" style="background:var(--surface);">' + inner + "</div>";
+    const pRead = document.getElementById("panel-read"), pStory = document.getElementById("panel-story");
+    if (r) {
+      const words = lesson.vocabulary || [];
+      const side = '<aside class="tc-nw-side card-shadow-lg rounded-2xl mb-5" style="background:var(--surface);"><h3 class="font-extrabold text-base px-4 pt-4 pb-2" style="color:var(--jade);"><i class="fa-solid fa-language mr-1"></i>Từ mới (' + words.length + ")</h3>" +
+        (r.vocabAudio ? '<div class="px-4 pb-2"><audio controls preload="none" class="w-full" src="' + r.vocabAudio + '"></audio></div>' : "") +
+        '<ol class="tc-nw-list">' + words.map((w) => '<li><span class="tc-nw-hz font-hanzi">' + esc(w.hanzi) + '</span> <span class="tc-nw-py">' + esc(w.pinyin) + '</span><span class="tc-nw-type">' + esc(w.wordType || "") + '</span><span class="tc-nw-mean">' + esc(w.meaning) + "</span></li>").join("") + "</ol></aside>";
+      pRead.innerHTML = '<div class="tc-read-grid">' + box(aud(r.audio, "Nghe bài đọc") + '<img src="' + r.img + '" alt="Bài đọc" loading="lazy" class="w-full rounded-xl">') + side + "</div>";
+    } else pRead.innerHTML = "";
+    if (st) pStory.innerHTML = '<div style="max-width:820px; margin:0 auto;">' + box((st.title ? '<h3 class="font-hanzi text-2xl font-extrabold text-center mb-3" style="color:var(--jade);">' + st.title + "</h3>" : "") + aud(st.audio, "Nghe truyện") + '<img src="' + st.img + '" alt="Mini story" loading="lazy" class="w-full rounded-xl">') + "</div>";
+    else pStory.innerHTML = "";
+    pRead.querySelectorAll("audio").forEach((a) => a.addEventListener("play", () => pRead.querySelectorAll("audio").forEach((o) => { if (o !== a) o.pause(); })));
   }
 
   document.getElementById("btn-back-program").addEventListener("click", () => showView(state.lessonBackTo || "program"));
