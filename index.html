@@ -784,6 +784,9 @@
           <button type="button" id="btn-subtab-readlisten" class="subtab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5">
             <i class="fa-solid fa-book-open-reader"></i>⑤ Nghe đọc
           </button>
+          <button type="button" id="btn-subtab-booktest" class="subtab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 hidden">
+            <i class="fa-solid fa-clipboard-check"></i>Test
+          </button>
           <button type="button" id="btn-subtab-wordbank" class="subtab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5 hidden">
             <i class="fa-solid fa-spell-check"></i>⑥ Chọn từ điền trống
           </button>
@@ -1097,6 +1100,9 @@
             <span id="wb-result" class="text-sm font-bold"></span>
           </div>
         </div>
+
+        <!-- ---- TEST (bài Test cuối mỗi bài trong sách YCT 2: lesson.bookTest) ---- -->
+        <div id="subpanel-booktest" class="hidden space-y-5"></div>
 
         <div id="subpanel-mock" class="hidden space-y-5">
         <p class="text-xs mb-1" style="color:var(--ink-faint);"><i class="fa-solid fa-circle-info mr-1"></i>Bài tập tổng hợp do giáo viên tự soạn cho bài này, kết hợp nhiều dạng câu hỏi (Nghe/Đọc/Điền từ). Trả lời hết rồi bấm "Nộp bài" để chấm điểm.</p>
@@ -5146,6 +5152,7 @@ const LESSONS = [
     title: "我可以坐这儿吗？", pinyin: "Wǒ kěyǐ zuò zhèr ma?", meaning: "Tôi có thể ngồi đây được không?",
     bookRead: { img: "assets/mockexam/yct2-1-baidoc.jpg", audio: "assets/audio/yct2/yct2-1-baidoc.mp3", vocabAudio: "assets/audio/yct2/yct2-1-tumoi.mp3" },
     bookStory: { title: "灰姑娘 (Cô bé Lọ Lem)", img: "assets/mockexam/yct2-1-ministory.jpg", audio: "assets/audio/yct2/yct2-1-ministory.mp3" },
+    bookTest: { parts: [ { title: "1. Listening: True or false — nghe, chọn ✓ (đúng tranh) hoặc ✗", audio: "assets/audio/yct2/yct2-1-test.mp3", img: "assets/mockexam/yct2-1-test1.jpg", opts: "tf", start: 1, ans: ["✗", "✓", "✓", "✗"] }, { title: "2. Reading — chọn câu trả lời A, B, C hoặc D", img: "assets/mockexam/yct2-1-test2.jpg", opts: "ABCD", start: 5, ans: ["C", "A", "D", "B"] } ] },
     vocabulary: [
       { hanzi: "可以", pinyin: "kěyǐ", meaning: "Có thể, được phép", wordType: "Động từ năng nguyện", example: { hanzi: "我可以坐这儿吗？", pinyin: "Wǒ kěyǐ zuò zhèr ma?", meaning: "Tôi có thể ngồi đây được không?" } },
       { hanzi: "坐", pinyin: "zuò", meaning: "Ngồi", wordType: "Động từ", example: { hanzi: "可以。请坐。", pinyin: "Kěyǐ. Qǐng zuò.", meaning: "Được. Mời ngồi." } },
@@ -5206,6 +5213,7 @@ const LESSONS = [
     title: "你早上几点起床？", pinyin: "Nǐ zǎoshang jǐ diǎn qǐchuáng?", meaning: "Buổi sáng bạn mấy giờ dậy?",
     bookRead: { img: "assets/mockexam/yct2-2-baidoc.jpg", audio: "assets/audio/yct2/yct2-2-baidoc.mp3", vocabAudio: "assets/audio/yct2/yct2-2-tumoi.mp3" },
     bookStory: { title: "你怎么不起床？ (Sao bạn không dậy?)", img: "assets/mockexam/yct2-2-ministory.jpg", audio: "assets/audio/yct2/yct2-2-ministory.mp3" },
+    bookTest: { parts: [ { title: "1. Listening — nghe, chọn tranh A, B hoặc C", audio: "assets/audio/yct2/yct2-2-test.mp3", img: "assets/mockexam/yct2-2-test1.jpg", opts: "ABC", start: 1, ans: ["B", "C", "B", "B"] }, { title: "2. Reading — chọn tranh A, B, C hoặc D hợp với hội thoại", img: "assets/mockexam/yct2-2-test2.jpg", opts: "ABCD", start: 5, ans: ["D", "B", "A", "C"] } ] },
     vocabulary: [
       { hanzi: "起床", pinyin: "qǐchuáng", meaning: "Thức dậy, ngủ dậy", wordType: "Cụm động từ", example: { hanzi: "你早上几点起床？", pinyin: "Nǐ zǎoshang jǐ diǎn qǐchuáng?", meaning: "Buổi sáng bạn mấy giờ dậy?" } },
       { hanzi: "睡觉", pinyin: "shuìjiào", meaning: "Ngủ, đi ngủ", wordType: "Cụm động từ", example: { hanzi: "今天晚上我可以不睡觉吗？", pinyin: "Jīntiān wǎnshang wǒ kěyǐ bù shuìjiào ma?", meaning: "Tối nay con có thể không ngủ được không?" } },
@@ -5264,6 +5272,7 @@ const LESSONS = [
     title: "你的铅笔呢？", pinyin: "Nǐ de qiānbǐ ne?", meaning: "Bút chì của bạn đâu?",
     bookRead: { img: "assets/mockexam/yct2-3-baidoc.jpg", audio: "assets/audio/yct2/yct2-3-baidoc.mp3", vocabAudio: "assets/audio/yct2/yct2-3-tumoi.mp3" },
     bookStory: { title: "找东西 (Tìm đồ)", img: "assets/mockexam/yct2-3-ministory.jpg", audio: "assets/audio/yct2/yct2-3-ministory.mp3" },
+    bookTest: { parts: [ { title: "1. Listening — nghe, chọn tranh A, B, C hoặc D", audio: "assets/audio/yct2/yct2-3-test.mp3", img: "assets/mockexam/yct2-3-test1.jpg", opts: "ABCD", start: 1, ans: ["B", "C", "A", "D"] }, { title: "2. Reading: True or false — từ đúng với tranh chọn ✓, sai chọn ✗", img: "assets/mockexam/yct2-3-test2.jpg", opts: "tf", start: 5, ans: ["✗", "✓", "✗", "✓"] } ] },
     vocabulary: [
       { hanzi: "床", pinyin: "chuáng", meaning: "Giường", wordType: "Danh từ", example: { hanzi: "小床、小桌子和小椅子", pinyin: "xiǎo chuáng, xiǎo zhuōzi hé xiǎo yǐzi", meaning: "Giường nhỏ, bàn nhỏ và ghế nhỏ" } },
       { hanzi: "房间", pinyin: "fángjiān", meaning: "Căn phòng", wordType: "Danh từ", example: { hanzi: "这是七个小矮人的房间。", pinyin: "Zhè shì qī ge xiǎo ǎirén de fángjiān.", meaning: "Đây là căn phòng của bảy chú lùn." } },
@@ -5327,6 +5336,7 @@ const LESSONS = [
     title: "书包里有两本书。", pinyin: "Shūbāo li yǒu liǎng běn shū.", meaning: "Trong cặp sách có hai quyển sách.",
     bookRead: { img: "assets/mockexam/yct2-4-baidoc.jpg", audio: "assets/audio/yct2/yct2-4-baidoc.mp3", vocabAudio: "assets/audio/yct2/yct2-4-tumoi.mp3" },
     bookStory: { title: "过马路 (Qua đường)", img: "assets/mockexam/yct2-4-ministory.jpg", audio: "assets/audio/yct2/yct2-4-ministory.mp3" },
+    bookTest: { parts: [ { title: "1. Listening — nghe, chọn tranh A, B hoặc C", audio: "assets/audio/yct2/yct2-4-test.mp3", img: "assets/mockexam/yct2-4-test1.jpg", opts: "ABC", start: 1, ans: ["C", "B", "A", "C"] }, { title: "2. Reading — chọn từ A, B, C hoặc D điền vào ( )", img: "assets/mockexam/yct2-4-test2.jpg", opts: "ABCD", start: 5, ans: ["B", "D", "A", "C"] } ] },
     vocabulary: [
       { hanzi: "红色", pinyin: "hóngsè", meaning: "Màu đỏ", wordType: "Danh từ", example: { hanzi: "你的书包是什么颜色的？红色的。", pinyin: "Nǐ de shūbāo shì shénme yánsè de? Hóngsè de.", meaning: "Cặp sách của bạn màu gì? Màu đỏ." } },
       { hanzi: "黄色", pinyin: "huángsè", meaning: "Màu vàng", wordType: "Danh từ", example: { hanzi: "一只是黄色的。", pinyin: "Yì zhī shì huángsè de.", meaning: "Một con màu vàng." } },
@@ -5386,6 +5396,7 @@ const LESSONS = [
     title: "你会不会做饭？", pinyin: "Nǐ huì bu huì zuò fàn?", meaning: "Bạn có biết nấu ăn không?",
     bookRead: { img: "assets/mockexam/yct2-5-baidoc.jpg", audio: "assets/audio/yct2/yct2-5-baidoc.mp3", vocabAudio: "assets/audio/yct2/yct2-5-tumoi.mp3" },
     bookStory: { title: "丑小鸭 (Vịt con xấu xí)", img: "assets/mockexam/yct2-5-ministory.jpg", audio: "assets/audio/yct2/yct2-5-ministory.mp3" },
+    bookTest: { parts: [ { title: "1. Listening — nghe, chọn tranh A, B, C hoặc D", audio: "assets/audio/yct2/yct2-5-test.mp3", img: "assets/mockexam/yct2-5-test1.jpg", opts: "ABCD", start: 1, ans: ["C", "A", "B", "D"] }, { title: "2. Reading — chọn câu trả lời A, B, C hoặc D", img: "assets/mockexam/yct2-5-test2.jpg", opts: "ABCD", start: 5, ans: ["D", "C", "B", "A"] } ] },
     vocabulary: [
       { hanzi: "包子", pinyin: "bāozi", meaning: "Bánh bao", wordType: "Danh từ", example: { hanzi: "我要吃包子。", pinyin: "Wǒ yào chī bāozi.", meaning: "Tôi muốn ăn bánh bao." } },
       { hanzi: "医生", pinyin: "yīshēng", meaning: "Bác sĩ", wordType: "Danh từ", example: { hanzi: "我妈妈是医生。", pinyin: "Wǒ māma shì yīshēng.", meaning: "Mẹ tôi là bác sĩ." } },
@@ -15098,6 +15109,10 @@ const LESSONS = [
     btnSubtabVideo.classList.toggle("hidden", lesson.program === "hsk3" || lesson.program === "hsk2");
     // Dạng 5 "Nghe đọc" hiện cho mọi chương trình (YCT và HSK 3.0).
     btnSubtabReadlisten.classList.remove("hidden");
+    // YCT 2: bỏ dạng "Nghe hiểu", thay bằng "Test" (bài Test cuối bài trong sách) đặt sau "Nghe đọc".
+    btnSubtabListenq.classList.toggle("hidden", /^yct2-\d+$/.test(lesson.id || ""));
+    btnSubtabBooktest.classList.toggle("hidden", !lesson.bookTest);
+    buildBookTest();
     // YCT 1-6 không còn dạng ⑥ "Đề thi mô phỏng" trong tab Luyện tập — ẩn nút
     // (khung #subpanel-mock vẫn giữ nguyên vì HSK 3.0 và Test học phần còn dùng).
     btnSubtabMock.classList.toggle("hidden", lesson.program === "yct");
@@ -21264,6 +21279,8 @@ const LESSONS = [
   const elSubpanelMock = document.getElementById("subpanel-mock");
   const btnSubtabWordbank = document.getElementById("btn-subtab-wordbank");
   const elSubpanelWordbank = document.getElementById("subpanel-wordbank");
+  const btnSubtabBooktest = document.getElementById("btn-subtab-booktest");
+  const elSubpanelBooktest = document.getElementById("subpanel-booktest");
 
   /* =====================================================================
      TÁI SỬ DỤNG khung "Đề thi mô phỏng" (#subpanel-mock, cùng toàn bộ cơ
@@ -21302,6 +21319,8 @@ const LESSONS = [
     elSubpanelReadlisten.classList.toggle("hidden", which !== "readlisten");
     elSubpanelMock.classList.toggle("hidden", which !== "mock");
     elSubpanelWordbank.classList.toggle("hidden", which !== "wordbank");
+    elSubpanelBooktest.classList.toggle("hidden", which !== "booktest");
+    btnSubtabBooktest.classList.toggle("is-active-subtab", which === "booktest");
     btnSubtabWordbank.classList.toggle("is-active-subtab", which === "wordbank");
     btnSubtabFill.classList.toggle("is-active-subtab", which === "fill");
     btnSubtabMatch.classList.toggle("is-active-subtab", which === "match");
@@ -21323,6 +21342,47 @@ const LESSONS = [
   btnSubtabReadlisten.addEventListener("click", () => switchListenSubtab("readlisten"));
   btnSubtabMock.addEventListener("click", () => switchListenSubtab("mock"));
   btnSubtabWordbank.addEventListener("click", () => switchListenSubtab("wordbank"));
+  btnSubtabBooktest.addEventListener("click", () => switchListenSubtab("booktest"));
+
+  /* ---- TEST theo sách (YCT 2): lesson.bookTest = { audio, parts:[{ title, img, opts:"tf"|"ABC"|"ABCD", start, ans:[...] }] } ---- */
+  function buildBookTest() {
+    const bt = state.lesson && state.lesson.bookTest, el = elSubpanelBooktest;
+    if (!bt) { el.innerHTML = ""; return; }
+    const OPT = { tf: ["✓", "✗"], ABC: ["A", "B", "C"], ABCD: ["A", "B", "C", "D"] };
+    let h = "";
+    bt.parts.forEach((pt, pi) => {
+      h += '<div class="rounded-2xl border p-4 sm:p-6 card-shadow" style="background:var(--surface); border-color:var(--border);">' +
+        '<h3 class="text-lg font-extrabold mb-3" style="color:var(--jade);">' + pt.title + "</h3>" +
+        (pt.audio ? '<audio controls preload="none" class="w-full mb-3" src="' + pt.audio + '"></audio>' : "") +
+        '<img src="' + pt.img + '" alt="" loading="lazy" class="w-full rounded-xl border mb-4" style="border-color:var(--border); max-width:760px;">' +
+        pt.ans.map((a, i) => '<div class="bt-row flex items-center gap-2 flex-wrap py-2 border-b" style="border-color:var(--border);" data-ans="' + a + '"><span class="font-bold w-10 text-lg">' + (pt.start + i) + ".</span>" +
+          OPT[pt.opts].map((o) => '<button type="button" class="bt-opt w-12 h-11 rounded-full border text-lg font-bold" data-v="' + o + '" style="border-color:var(--border); background:var(--surface);">' + o + "</button>").join("") +
+          '<span class="bt-mark font-bold ml-2"></span></div>').join("") + "</div>";
+    });
+    h += '<div class="text-center"><p class="bt-score font-extrabold text-xl mb-3" style="color:var(--jade);"></p>' +
+      '<button type="button" class="bt-submit px-6 py-2.5 rounded-full text-base font-bold text-white" style="background:var(--accent);"><i class="fa-solid fa-paper-plane mr-1"></i>Nộp bài</button> ' +
+      '<button type="button" class="bt-redo hidden px-6 py-2.5 rounded-full text-base font-bold border" style="border-color:var(--jade); color:var(--jade);"><i class="fa-solid fa-rotate-right mr-1"></i>Làm lại</button></div>';
+    el.innerHTML = h;
+    let done = false;
+    el.querySelectorAll(".bt-opt").forEach((b) => b.addEventListener("click", () => {
+      if (done) return;
+      b.parentNode.querySelectorAll(".bt-opt").forEach((x) => { const on = x === b; x.classList.toggle("is-picked", on); x.style.background = on ? "var(--jade)" : "var(--surface)"; x.style.color = on ? "#fff" : ""; });
+    }));
+    el.querySelector(".bt-submit").addEventListener("click", () => {
+      let ok = 0; const rows = el.querySelectorAll(".bt-row");
+      rows.forEach((r) => {
+        const p = r.querySelector(".bt-opt.is-picked"), a = r.getAttribute("data-ans"), right = p && p.getAttribute("data-v") === a;
+        if (right) ok++;
+        const m = r.querySelector(".bt-mark");
+        m.innerHTML = right ? '<span style="color:#2e9e5b;">✔ Đúng</span>' : '<span style="color:#c0392b;">✘ Sai — đáp án: ' + a + "</span>";
+        r.querySelectorAll(".bt-opt").forEach((x) => { if (x.getAttribute("data-v") === a) x.style.boxShadow = "0 0 0 3px #2e9e5b"; });
+      });
+      done = true;
+      el.querySelector(".bt-score").textContent = "Kết quả: " + ok + " / " + rows.length + " câu đúng" + (ok === rows.length ? " 🎉" : "");
+      el.querySelector(".bt-submit").classList.add("hidden"); el.querySelector(".bt-redo").classList.remove("hidden");
+    });
+    el.querySelector(".bt-redo").addEventListener("click", buildBookTest);
+  }
 
   /* ---- Dạng 7: CHỌN TỪ ĐIỀN TRỐNG (lesson.wordBank = { bank: [5 từ], items: [{prompt, answer}] }) ---- */
   const wbState = { chosen: {}, done: false };
