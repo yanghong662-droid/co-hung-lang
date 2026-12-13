@@ -670,6 +670,21 @@
 
       <!-- Tabs -->
       <nav class="relative flex gap-1 mb-6 border-b" style="border-color:var(--border);" role="tablist" aria-label="Nội dung bài học">
+        <button type="button" data-tab="read1" class="tab-btn book-tab-n hidden flex-1 flex items-center justify-center gap-1 px-1 py-3 text-xs sm:text-sm font-bold rounded-t-lg whitespace-nowrap" role="tab" aria-selected="false">
+          <i class="fa-solid fa-book-open"></i><span>Bài đọc 1</span>
+        </button>
+        <button type="button" data-tab="read2" class="tab-btn book-tab-n hidden flex-1 flex items-center justify-center gap-1 px-1 py-3 text-xs sm:text-sm font-bold rounded-t-lg whitespace-nowrap" role="tab" aria-selected="false">
+          <i class="fa-solid fa-book-open"></i><span>Bài đọc 2</span>
+        </button>
+        <button type="button" data-tab="read3" class="tab-btn book-tab-n hidden flex-1 flex items-center justify-center gap-1 px-1 py-3 text-xs sm:text-sm font-bold rounded-t-lg whitespace-nowrap" role="tab" aria-selected="false">
+          <i class="fa-solid fa-book-open"></i><span>Bài đọc 3</span>
+        </button>
+        <button type="button" data-tab="read4" class="tab-btn book-tab-n hidden flex-1 flex items-center justify-center gap-1 px-1 py-3 text-xs sm:text-sm font-bold rounded-t-lg whitespace-nowrap" role="tab" aria-selected="false">
+          <i class="fa-solid fa-book-open"></i><span>Bài đọc 4</span>
+        </button>
+        <button type="button" data-tab="read5" class="tab-btn book-tab-n hidden flex-1 flex items-center justify-center gap-1 px-1 py-3 text-xs sm:text-sm font-bold rounded-t-lg whitespace-nowrap" role="tab" aria-selected="false">
+          <i class="fa-solid fa-book-open"></i><span>Bài đọc 5</span>
+        </button>
         <button type="button" data-tab="read" class="tab-btn book-tab hidden flex-1 flex items-center justify-center gap-2 px-2 py-3 text-xs sm:text-sm font-bold rounded-t-lg" role="tab" aria-selected="false">
           <i class="fa-solid fa-book-open"></i><span>Bài đọc</span>
         </button>
@@ -689,6 +704,11 @@
       </nav>
 
       <!-- TAB BÀI ĐỌC + MINI STORY (tranh cắt từ sách; chỉ hiện ở bài có lesson.bookRead / lesson.bookStory) -->
+      <section id="panel-read1" data-panel class="hidden"></section>
+      <section id="panel-read2" data-panel class="hidden"></section>
+      <section id="panel-read3" data-panel class="hidden"></section>
+      <section id="panel-read4" data-panel class="hidden"></section>
+      <section id="panel-read5" data-panel class="hidden"></section>
       <section id="panel-read" data-panel class="hidden"></section>
       <section id="panel-story" data-panel class="hidden"></section>
 
@@ -10363,6 +10383,7 @@ const LESSONS = [
 
   {
     id: "hsk3-31", program: "hsk3", level: "HSK 3",
+    bookReads: [{"scene": "在家里，刘明和王一雪在沙发上聊天儿。— Lưu Minh và Vương Nhất Tuyết đang trò chuyện trên ghế sofa ở trong nhà.", "audio": "assets/audio/hsk3-31/doc1.mp3", "vocabAudio": "assets/audio/hsk3-31/tumoi1.mp3", "img": "assets/mockexam/hsk3-31-doc1.jpg", "lines": [["刘明", "这是杨同乐吗？他怎么跟白家月在一起？"], ["王一雪", "他不是杨同乐，他叫李文，是白家月的好朋友。"], ["刘明", "我还以为是同乐呢，他们看上去有点儿像。"], ["王一雪", "是长得有点儿像，但是他比同乐高，身高有一米八。"], ["刘明", "看起来也比同乐瘦一点儿。"], ["王一雪", "下个星期家月和李文要来北京，我去机场接他们。"], ["刘明", "他们哪天到北京？我跟你一起去机场接他们吧。"]], "words": ["以为", "像", "长", "身高", "米", "瘦", "接"]}, {"scene": "在机场，李文和白家月在行李领取处。— Lý Văn và Bạch Gia Nguyệt đang ở khu vực nhận hành lý tại sân bay.", "audio": "assets/audio/hsk3-31/doc2.mp3", "vocabAudio": "assets/audio/hsk3-31/tumoi2.mp3", "img": "assets/mockexam/hsk3-31-doc2.jpg", "lines": [["白家月", "我的行李怎么还没出来？是不是丢了？"], ["李文", "你的行李箱是什么样的？"], ["白家月", "是一个黑色的箱子，上面写着我的名字和电话号码。"], ["李文", "我好像在哪儿看到过这个箱子，是不是有人拿错了？"], ["白家月", "我们快找谁问一下吧，箱子里有不少重要的东西。"], ["李文", "别着急，我们拿着护照和机票，去服务台问问吧。"]], "words": ["行李", "丢", "箱子", "号码", "好像", "重要", "着急", "护照", "服务台"]}, {"scene": "在机场大厅，刘明和王一雪接机。— Lưu Minh và Vương Nhất Tuyết đang đón người tại sảnh sân bay.", "audio": "assets/audio/hsk3-31/doc3.mp3", "vocabAudio": "assets/audio/hsk3-31/tumoi3.mp3", "img": "assets/mockexam/hsk3-31-doc3.jpg", "lines": [["刘明", "飞机早就到了，你看见白家月他们了吗？"], ["王一雪", "没有，他们应该快出来了。"], ["刘明", "我们站到中间去吧，这样他们好找一些。"], ["王一雪", "你看那个高个子的人是李文吗？"], ["刘明", "你说的是哪个？那个穿着黑衣服的短头发的年轻人？"], ["王一雪", "对，那个人就是李文！你看，家月在他后面呢。"]], "words": ["应该", "站", "中间", "短", "头发", "年轻"]}, {"scene": "在宾馆房间，李文在写日记。— Lý Văn đang viết nhật ký ở trong phòng khách sạn.", "audio": "assets/audio/hsk3-31/doc4.mp3", "vocabAudio": "assets/audio/hsk3-31/tumoi4.mp3", "img": "assets/mockexam/hsk3-31-doc4.jpg", "text": ["昨天我到北京了。虽然路上花了十几个小时，但是跟家月坐在一起，我觉得时间过得很快。到机场的时候，家月发现行李箱不见了，我带她去服务台，帮助她找到了行李箱。走出机场的时候，已经八点多了，我们一出来就看见了王老师的姐姐，她看起来比照片上年轻。晚上，一雪姐带我们去吃了一家很好吃的中国菜。"], "words": ["发现", "不见", "带", "帮助", "照片"]}],
     wordBank: {"sets": [{"bank": ["带", "接", "丢", "重要", "应该"], "items": [{"prompt": "服务台___在前面，我们过去问问吧。", "answer": "应该"}, {"prompt": "他已经到了，我们快出去___他吧。", "answer": "接"}, {"prompt": "我的护照不见了，是不是在机场___了？", "answer": "丢"}, {"prompt": "行李票很___，你们出机场的时候有人看。", "answer": "重要"}, {"prompt": "我___了两个行李箱和一个大包，所以走得非常慢。", "answer": "带"}]}, {"bank": ["发现", "以为", "好像", "年轻", "帮助"], "items": [{"prompt": "A：这个头发很短的男孩儿是我弟弟。B：我___这个是你，你们长得太像了。", "answer": "以为"}, {"prompt": "A：我___坐飞机来北京的人非常多。B：对，很多人这个时候来北京旅游。", "answer": "发现"}, {"prompt": "A：这是我和哥哥的照片，你看我们像吗？B：你们很像，你哥哥看起来也很___。", "answer": "年轻"}, {"prompt": "A：你的行李箱找到了，你看看是不是这个？B：对，太好了！谢谢您的___。", "answer": "帮助"}, {"prompt": "A：那个穿着黑衣服的高个子的人是王老师吗？B：___是吧，我也不知道。", "answer": "好像"}]}]}, // 选词填空 (综合练习) — tab ⑥ Chọn từ điền trống
     title: "我们去机场接你们", pinyin: "Wǒmen qù jīchǎng jiē nǐmen", meaning: "Chúng tôi ra sân bay đón các bạn",
     vocabulary: [
@@ -15169,8 +15190,43 @@ const LESSONS = [
     matchState.needsRebuild = true; // bài học đổi → lần sau mở "Nối thẻ" sẽ tạo ván mới
 
     buildBookTabs(lesson);
+    buildBookReads(lesson);
     showView("lesson");
-    activateTab(lesson.bookRead ? "read" : "vocab");
+    activateTab(lesson.bookReads ? "read1" : lesson.bookRead ? "read" : "vocab");
+  }
+
+  // HSK 3.0: nhiều tab "Bài đọc 1, 2, …" (lesson.bookReads): audio + tranh + lời thoại (tô màu từ mới) + cột từ mới bên phải.
+  // Mỗi bài: { scene, audio, vocabAudio, img, lines:[[người nói, câu], …] hoặc text:[đoạn, …], words:[từ mới của bài] }
+  function buildBookReads(lesson) {
+    const list = lesson.bookReads || [];
+    const esc = (x) => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    for (let k = 1; k <= 5; k++) {
+      const btn = document.querySelector('.book-tab-n[data-tab="read' + k + '"]'), panel = document.getElementById("panel-read" + k), r = list[k - 1];
+      btn.classList.toggle("hidden", !r);
+      if (!r) { panel.innerHTML = ""; continue; }
+      const voc = lesson.vocabulary || [];
+      const words = (r.words || []).map((h) => voc.filter((v) => v.hanzi === h)[0] || { hanzi: h }).filter(Boolean);
+      const idx = {}; words.forEach((w, i) => { idx[w.hanzi] = i; });
+      const keys = words.map((w) => w.hanzi).sort((a, b) => b.length - a.length).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const re = keys.length ? new RegExp(keys.join("|"), "g") : null;
+      const mark = (t) => re ? esc(t).replace(re, (m) => { const w = words[idx[m]]; return '<span class="tc-nw" data-nw="' + idx[m] + '" title="' + esc((w.pinyin || "") + " · " + (w.meaning || "")) + '">' + m + "</span>"; }) : esc(t);
+      let body = "";
+      if (r.lines) body = '<div class="space-y-3">' + r.lines.map((ln) => '<div class="flex gap-3 items-start"><span class="shrink-0 text-xs font-bold px-2 py-1 rounded-full mt-1.5 font-hanzi" style="background:var(--blue-soft); color:var(--jade); min-width:3.5rem; text-align:center;">' + esc(ln[0]) + '</span><p class="font-hanzi text-xl leading-loose" style="color:var(--ink);">' + mark(ln[1]) + "</p></div>").join("") + "</div>";
+      if (r.text) body = r.text.map((t) => '<p class="font-hanzi text-xl leading-loose mb-2" style="color:var(--ink);">　　' + mark(t) + "</p>").join("");
+      const side = '<aside class="tc-nw-side card-shadow-lg rounded-2xl mb-5" style="background:var(--surface);"><h3 class="font-extrabold text-base px-4 pt-4 pb-2" style="color:var(--jade);"><i class="fa-solid fa-language mr-1"></i>Từ mới (' + words.length + ")</h3>" +
+        (r.vocabAudio ? '<div class="px-4 pb-2"><audio controls preload="none" class="w-full" src="' + r.vocabAudio + '"></audio></div>' : "") +
+        '<ol class="tc-nw-list">' + words.map((w, i) => '<li data-nw-item="' + i + '"><span class="tc-nw-hz font-hanzi">' + esc(w.hanzi) + '</span> <span class="tc-nw-py">' + esc(w.pinyin) + '</span><span class="tc-nw-type">' + esc(w.wordType || "") + '</span><span class="tc-nw-mean">' + esc(w.meaning) + "</span></li>").join("") + "</ol></aside>";
+      panel.innerHTML = '<div class="tc-read-grid"><div class="card-shadow-lg p-5 sm:p-7 rounded-2xl mb-5" style="background:var(--surface);">' +
+        '<h3 class="text-lg font-extrabold mb-1" style="color:var(--jade);">课文' + k + " · Bài đọc " + k + "</h3>" +
+        (r.scene ? '<p class="text-sm mb-3" style="color:var(--ink-soft);"><i class="fa-solid fa-location-dot mr-1" style="color:var(--accent);"></i>' + r.scene + "</p>" : "") +
+        (r.audio ? '<audio controls preload="none" class="w-full mb-4" src="' + r.audio + '"></audio>' : "") +
+        (r.img ? '<img src="' + r.img + '" alt="" loading="lazy" class="rounded-xl mb-5 mx-auto block" style="max-width:min(100%,520px);">' : "") + body + "</div>" + side + "</div>";
+      panel.querySelectorAll(".tc-nw").forEach((x) => x.addEventListener("click", () => {
+        const li = panel.querySelector('[data-nw-item="' + x.getAttribute("data-nw") + '"]'); if (!li) return;
+        li.scrollIntoView({ block: "nearest", behavior: "smooth" }); li.classList.remove("is-flash"); void li.offsetWidth; li.classList.add("is-flash");
+      }));
+      panel.querySelectorAll("audio").forEach((a) => a.addEventListener("play", () => document.querySelectorAll("#view-lesson audio, [id^=panel-read] audio").forEach((o) => { if (o !== a) o.pause(); })));
+    }
   }
 
   // Tab "Bài đọc" (tranh sách + cột từ mới bên phải) và "Mini story" (tranh truyện) — YCT.
