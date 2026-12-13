@@ -4443,6 +4443,8 @@ const LESSONS = [
   {
     id: "yct1-1", program: "yct", level: "YCT 1",
     title: "你好！", pinyin: "Nǐ hǎo!", meaning: "Xin chào!",
+    bookRead: {"img": "assets/mockexam/yct1-1-baidoc.jpg", "audio": "assets/audio/yct1/yct1-1-baidoc.mp3", "vocabAudio": "assets/audio/yct1/yct1-1-tumoi.mp3"},
+    bookTest: {"parts": [{"title": "1. Listening: nghe rồi chọn tranh đúng (A, B, C)", "audio": "assets/audio/yct1/yct1-1-test.mp3", "opts": "ABC", "start": 1, "items": [{"img": "assets/mockexam/yct1-1-tl1.jpg"}, {"img": "assets/mockexam/yct1-1-tl2.jpg"}, {"img": "assets/mockexam/yct1-1-tl3.jpg"}], "ans": ["B", "A", "C"]}, {"title": "2. Reading: từ/câu có đúng với tranh không? Chọn ✓ hoặc ✗", "opts": "tf", "start": 4, "items": [{"img": "assets/mockexam/yct1-1-tr4.jpg", "zh": "七", "py": "qī"}, {"img": "assets/mockexam/yct1-1-tr5.jpg", "zh": "老师", "py": "lǎoshī"}, {"img": "assets/mockexam/yct1-1-tr6.jpg", "zh": "再见", "py": "zàijiàn"}], "ans": ["✗", "✗", "✓"]}]},
     vocabulary: [
       { hanzi: "你", pinyin: "nǐ", meaning: "Bạn / anh / chị (ngôi thứ 2 số ít)", wordType: "Đại từ", example: { hanzi: "你好。", pinyin: "Nǐ hǎo.", meaning: "Xin chào." } },
       { hanzi: "好", pinyin: "hǎo", meaning: "Tốt / khoẻ / được", wordType: "Tính từ", example: { hanzi: "你好。", pinyin: "Nǐ hǎo.", meaning: "Xin chào." } },
@@ -4502,6 +4504,8 @@ const LESSONS = [
   {
     id: "yct1-2", program: "yct", level: "YCT 1",
     title: "你叫什么？", pinyin: "Nǐ jiào shénme?", meaning: "Bạn tên là gì?",
+    bookRead: {"img": "assets/mockexam/yct1-2-baidoc.jpg", "audio": "assets/audio/yct1/yct1-2-baidoc.mp3", "vocabAudio": "assets/audio/yct1/yct1-2-tumoi.mp3"},
+    bookTest: {"parts": [{"title": "1. Listening: nghe rồi chọn ✓ (đúng với tranh) hoặc ✗", "audio": "assets/audio/yct1/yct1-2-test.mp3", "opts": "tf", "start": 1, "items": [{"img": "assets/mockexam/yct1-2-tl1.jpg"}, {"img": "assets/mockexam/yct1-2-tl2.jpg"}, {"img": "assets/mockexam/yct1-2-tl3.jpg"}], "ans": ["✗", "✗", "✓"]}, {"title": "2. Reading: từ/câu có đúng với tranh không? Chọn ✓ hoặc ✗", "opts": "tf", "start": 4, "items": [{"img": "assets/mockexam/yct1-2-tr4.jpg", "zh": "她", "py": "tā"}, {"img": "assets/mockexam/yct1-2-tr5.jpg", "zh": "很好", "py": "hěn hǎo"}, {"img": "assets/mockexam/yct1-2-tr6.jpg", "zh": "高兴", "py": "gāoxìng"}], "ans": ["✓", "✓", "✗"]}]},
     vocabulary: [
       { hanzi: "我", pinyin: "wǒ", meaning: "Tôi / mình", wordType: "Đại từ", example: { hanzi: "我叫星星。", pinyin: "Wǒ jiào Xīngxing.", meaning: "Mình tên là Tinh Tinh." } },
       { hanzi: "叫", pinyin: "jiào", meaning: "Tên là / gọi là", wordType: "Động từ", example: { hanzi: "我叫月月。", pinyin: "Wǒ jiào Yuèyue.", meaning: "Mình tên là Nguyệt Nguyệt." } },
@@ -4535,6 +4539,9 @@ const LESSONS = [
     id: "yct1-3", program: "yct", level: "YCT 1",
     title: "他是谁？", pinyin: "Tā shì shéi?", meaning: "Anh ấy là ai?",
     videoQuizzes: [{"id": "v1", "youtubeId": "5XBngqUbkIM", "title": "Little Fox: 魔法笔 5 · 那是谁？(Who Is That?)", "vocab": [{"hanzi": "那是", "pinyin": "nà shì", "meaning": "Kia là"}, {"hanzi": "魔法笔", "pinyin": "mófǎbǐ", "meaning": "Bút thần"}, {"hanzi": "小猫", "pinyin": "xiǎomāo", "meaning": "Mèo con"}], "questions": [{"prompt": "Câu「那是谁？」dùng để hỏi gì?", "options": ["Hỏi người kia là ai", "Hỏi đồ vật là gì", "Hỏi bao nhiêu tuổi", "Hỏi đi đâu"], "answer": "Hỏi người kia là ai", "explanation": "谁 (shéi) = ai; 那是谁 = kia là ai."}, {"prompt": "他 ___ 谁？(Tā ___ shéi?)", "options": ["是 (shì)", "叫 (jiào)", "有 (yǒu)", "去 (qù)"], "answer": "是 (shì)", "explanation": "他是谁？= Anh ấy là ai?"}, {"prompt": "「谁」nghĩa là gì?", "options": ["Ai", "Cái gì", "Ở đâu", "Mấy"], "answer": "Ai", "explanation": "谁 (shéi) = ai."}, {"prompt": "你是 ___ 国人？(Nǐ shì ___ guó rén?)", "options": ["哪 (nǎ)", "谁 (shéi)", "几 (jǐ)", "什么 (shénme)"], "answer": "哪 (nǎ)", "explanation": "哪国人 = người nước nào."}, {"prompt": "我是中国 ___。(Wǒ shì Zhōngguó ___.)", "options": ["人 (rén)", "国 (guó)", "是 (shì)", "谁 (shéi)"], "answer": "人 (rén)", "explanation": "中国人 = người Trung Quốc."}]}],
+    bookRead: {"img": "assets/mockexam/yct1-3-baidoc.jpg", "audio": "assets/audio/yct1/yct1-3-baidoc.mp3", "vocabAudio": "assets/audio/yct1/yct1-3-tumoi.mp3"},
+    bookStory: {"title": "他是谁？(Người đó là ai?)", "img": "assets/mockexam/yct1-3-ministory.jpg", "audio": "assets/audio/yct1/yct1-3-ministory.mp3"},
+    bookTest: {"parts": [{"title": "1. Listening: nghe rồi chọn tranh đúng (A, B, C)", "audio": "assets/audio/yct1/yct1-3-test.mp3", "opts": "ABC", "start": 1, "items": [{"img": "assets/mockexam/yct1-3-tl1.jpg"}, {"img": "assets/mockexam/yct1-3-tl2.jpg"}, {"img": "assets/mockexam/yct1-3-tl3.jpg"}], "ans": ["A", "B", "C"]}, {"title": "2. Reading: từ/câu có đúng với tranh không? Chọn ✓ hoặc ✗", "opts": "tf", "start": 4, "items": [{"img": "assets/mockexam/yct1-3-tr4.jpg", "zh": "二", "py": "èr"}, {"img": "assets/mockexam/yct1-3-tr5.jpg", "zh": "他", "py": "tā"}, {"img": "assets/mockexam/yct1-3-tr6.jpg", "zh": "中国", "py": "Zhōngguó"}], "ans": ["✓", "✗", "✓"]}]},
     vocabulary: [
       { hanzi: "他", pinyin: "tā", meaning: "Anh ấy / cậu ấy", wordType: "Đại từ", example: { hanzi: "他是谁？", pinyin: "Tā shì shéi?", meaning: "Anh ấy là ai?" } },
       { hanzi: "是", pinyin: "shì", meaning: "Là", wordType: "Động từ", example: { hanzi: "他是成龙。", pinyin: "Tā shì Chéng Lóng.", meaning: "Anh ấy là Thành Long." } },
@@ -4564,6 +4571,9 @@ const LESSONS = [
   {
     id: "yct1-4", program: "yct", level: "YCT 1",
     title: "我家有四口人。", pinyin: "Wǒ jiā yǒu sì kǒu rén.", meaning: "Nhà tôi có bốn người.",
+    bookRead: {"img": "assets/mockexam/yct1-4-baidoc.jpg", "audio": "assets/audio/yct1/yct1-4-baidoc.mp3", "vocabAudio": "assets/audio/yct1/yct1-4-tumoi.mp3"},
+    bookStory: {"title": "我的家 (Nhà của tôi)", "img": "assets/mockexam/yct1-4-ministory.jpg", "audio": "assets/audio/yct1/yct1-4-ministory.mp3"},
+    bookTest: {"parts": [{"title": "1. Listening: nghe rồi chọn ✓ (đúng với tranh) hoặc ✗", "audio": "assets/audio/yct1/yct1-4-test.mp3", "opts": "tf", "start": 1, "items": [{"img": "assets/mockexam/yct1-4-tl1.jpg"}, {"img": "assets/mockexam/yct1-4-tl2.jpg"}, {"img": "assets/mockexam/yct1-4-tl3.jpg"}, {"img": "assets/mockexam/yct1-4-tl4.jpg"}], "ans": ["✓", "✗", "✗", "✓"]}, {"title": "2. Reading: chọn tranh phù hợp với câu (A, B, C, D)", "opts": "ABCD", "start": 5, "bankImg": "assets/mockexam/yct1-4-trbank.jpg", "items": [{"zh": "我家有四口人。", "py": "Wǒ jiā yǒu sì kǒu rén."}, {"zh": "我有一个姐姐。", "py": "Wǒ yǒu yí ge jiějie."}, {"zh": "他是我哥哥。", "py": "Tā shì wǒ gēge."}, {"zh": "妈妈，再见。", "py": "Māma, zàijiàn."}], "ans": ["C", "A", "B", "D"]}]},
     vocabulary: [
       { hanzi: "有", pinyin: "yǒu", meaning: "Có", wordType: "Động từ", example: { hanzi: "你家有几口人？", pinyin: "Nǐ jiā yǒu jǐ kǒu rén?", meaning: "Nhà bạn có mấy người?" } },
       { hanzi: "几", pinyin: "jǐ", meaning: "Mấy / bao nhiêu (dưới 10)", wordType: "Đại từ nghi vấn", example: { hanzi: "几口人？", pinyin: "Jǐ kǒu rén?", meaning: "Mấy người?" } },
@@ -15210,7 +15220,7 @@ const LESSONS = [
     // Dạng 5 "Nghe đọc" hiện cho mọi chương trình (YCT và HSK 3.0).
     btnSubtabReadlisten.classList.remove("hidden");
     // YCT 2: bỏ dạng "Nghe hiểu", thay bằng "Test" (bài Test cuối bài trong sách) đặt sau "Nghe đọc".
-    btnSubtabListenq.classList.toggle("hidden", /^yct[23]-\d+$/.test(lesson.id || ""));
+    btnSubtabListenq.classList.toggle("hidden", /^yct[23]-\d+$/.test(lesson.id || "") || !!lesson.bookTest);
     btnSubtabBooktest.classList.toggle("hidden", !lesson.bookTest);
     buildBookTest();
     // YCT 1-6 không còn dạng ⑥ "Đề thi mô phỏng" trong tab Luyện tập — ẩn nút
