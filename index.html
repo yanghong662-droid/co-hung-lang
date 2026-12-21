@@ -12516,6 +12516,7 @@ const LESSONS = [
 // ===== HSK 3.0 · HSK 4 (新HSK教程4上, Bài 1–10): hsk3-49 = Bài 1 … hsk3-58 = Bài 10 =====
   {
     id: "hsk3-49", program: "hsk3", level: "HSK 4",
+    bookReads: [{"scene":"在学院办公室，白家月和陈天中在办理入学手续。 — Bạch Gia Nguyệt và Trần Thiên Trung đang làm thủ tục nhập học tại văn phòng của học viện.","audio":"assets/audio/hsk3-49/doc1.mp3","vocabAudio":"assets/audio/hsk3-49/tumoi1.mp3","img":"assets/mockexam/hsk3-49-doc1.jpg","lines":[["老师","你们好，欢迎来到中国留学！请把护照、签证和入学通知书给我。"],["白家月","好的。这是我们的证件和材料。"],["（几分钟后。）"],["老师","办好了，这是你们的学生证，下周一开始上课。先试听两周，然后在网上选课。"],["白家月、陈天中","谢谢老师。"],["老师","不客气，你们以后有任何问题都可以来找我。"]],"words":["签证","入学","通知","证件","材料","证","任何"]},{"scene":"在大学校园，白家月和陈天中边逛边聊。 — Bạch Gia Nguyệt và Trần Thiên Trung vừa đi dạo vừa trò chuyện trong khuôn viên trường đại học.","audio":"assets/audio/hsk3-49/doc2.mp3","vocabAudio":"assets/audio/hsk3-49/tumoi2.mp3","img":"assets/mockexam/hsk3-49-doc2.jpg","lines":[["陈天中","你看，咱们的校园真大！有图书馆、体育馆、超市，还有好几个食堂。"],["白家月","是啊，我觉得学校就像一座小城市，什么都有，方便极了。"],["陈天中","刚才老师说，咱们可以申请奖学金，你了解过吗？"],["白家月","我听说过一点儿，好像成绩好、表现好的学生都有机会获得奖学金。"],["陈天中","那太好了，要是申请到奖学金，就能减轻不少经济压力。"],["白家月","没错，我们一起加油吧！"]],"words":["食堂","座","申请","奖学金","表现","获得","要是","减轻","经济","压力","加油"]},{"scene":"外国学生在中国大学的学习和生活 — Việc học tập và cuộc sống của sinh viên nước ngoài tại các trường đại học Trung Quốc","audio":"assets/audio/hsk3-49/doc3.mp3","vocabAudio":"assets/audio/hsk3-49/tumoi3.mp3","img":"assets/mockexam/hsk3-49-doc3.jpg","text":["随着中国的发展，越来越多的外国学生来到中国的大学学习。他们可以先上一年的中文课程，然后根据自己的兴趣和需要选择专业。除了读本科课程，他们还可以申请读硕士研究生或者博士研究生。","在大学里，外国学生可以和中国学生一起学习、做研究、参加校园活动。通过这些交流，外国学生能更快地适应中国的大学生活。"],"words":["随着","课程","专业","本科","硕士","研究生","博士","研究","活动","通过","交流","适应"]},{"scene":"专业选择与职业发展 — Lựa chọn chuyên ngành và phát triển nghề nghiệp","audio":"assets/audio/hsk3-49/doc4.mp3","vocabAudio":"assets/audio/hsk3-49/tumoi4.mp3","img":"assets/mockexam/hsk3-49-doc4.jpg","text":["很多外国学生来中国学习以前，就已经想好了自己的发展方向。有人对经济感兴趣，希望将来在国际公司工作；有人喜欢学医，打算回国后当一名医生；还有人对教育有热情，想要成为一名教师。","陈天中想选择跟经济有关的专业，希望通过学习，了解更多国际贸易方面的知识。安妮以后想做一名中文老师，所以要选择国际中文教育专业。对他们来说，来到中国留学，一方面是为了学习语言和知识，另一方面也是为将来的工作和生活做准备。"],"words":["将来","国际","当","教育","成为","教师","贸易","方面","知识","另"]}],
     title: "我们来中国学习了", pinyin: "Wǒmen lái Zhōngguó xuéxí le", meaning: "Chúng tôi đến Trung Quốc học rồi",
     vocabulary: [
       { hanzi: "签证", pinyin: "qiānzhèng", meaning: "Thị thực, visa", wordType: "Danh từ", example: { hanzi: "请把护照、签证和入学通知书给我。", pinyin: "Qǐng bǎ hùzhào, qiānzhèng hé rùxué tōngzhīshū gěi wǒ.", meaning: "Hãy đưa cho tôi hộ chiếu, visa và giấy báo nhập học." } },
@@ -15273,7 +15274,7 @@ const LESSONS = [
   }
 
   // HSK 3.0: nhiều tab "Bài đọc 1, 2, …" (lesson.bookReads): audio + tranh + lời thoại (tô màu từ mới) + cột từ mới bên phải.
-  // Mỗi bài: { scene, audio, vocabAudio, img, lines:[[người nói, câu], …] hoặc text:[đoạn, …], words:[từ mới của bài] }
+  // Mỗi bài: { scene, audio, vocabAudio, img, lines:[[người nói, câu], …] hoặc text:[đoạn, …], words:[từ mới của bài], skip:[cụm từ chứa chữ trùng từ mới nhưng không tô màu] }
   function buildBookReads(lesson) {
     const list = lesson.bookReads || [];
     const esc = (x) => String(x == null ? "" : x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -15284,9 +15285,10 @@ const LESSONS = [
       const voc = lesson.vocabulary || [];
       const words = (r.words || []).map((h) => Array.isArray(h) ? { hanzi: h[0], pinyin: h[1], wordType: h[2], meaning: h[3] } : (voc.filter((v) => v.hanzi === h)[0] || { hanzi: h }));
       const idx = {}; words.forEach((w, i) => { idx[w.hanzi] = i; });
-      const keys = words.map((w) => w.hanzi).sort((a, b) => b.length - a.length).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const skip = r.skip || [];
+      const keys = words.map((w) => w.hanzi).concat(skip).sort((a, b) => b.length - a.length).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
       const re = keys.length ? new RegExp(keys.join("|"), "g") : null;
-      const mark = (t) => re ? esc(t).replace(re, (m) => { const w = words[idx[m]]; return '<span class="tc-nw" data-nw="' + idx[m] + '" title="' + esc((w.pinyin || "") + " · " + (w.meaning || "")) + '">' + m + "</span>"; }) : esc(t);
+      const mark = (t) => re ? esc(t).replace(re, (m) => { const w = words[idx[m]]; if (!w) return m; return '<span class="tc-nw" data-nw="' + idx[m] + '" title="' + esc((w.pinyin || "") + " · " + (w.meaning || "")) + '">' + m + "</span>"; }) : esc(t);
       let body = "";
       if (r.lines) body = '<div class="space-y-3">' + r.lines.map((ln) => !ln[1] ? '<p class="font-hanzi text-lg pl-2" style="color:var(--ink-faint);">' + esc(ln[0]) + "</p>" : '<div class="flex gap-3 items-start"><span class="shrink-0 text-xs font-bold px-2 py-1 rounded-full mt-1.5 font-hanzi" style="background:var(--blue-soft); color:var(--jade); min-width:3.5rem; text-align:center;">' + esc(ln[0]) + '</span><div>' + (ln[2] ? '<p class="text-sm" style="color:var(--accent-strong);">' + esc(ln[2]) + "</p>" : "") + '<p class="font-hanzi text-xl leading-loose" style="color:var(--ink);">' + mark(ln[1]) + "</p></div></div>").join("") + "</div>";
       if (r.vi) body += '<div class="mt-4 p-3 rounded-xl text-base" style="background:var(--blue-soft); color:var(--ink-soft);">' + r.vi.map((t) => "<p>" + esc(t) + "</p>").join("") + "</div>";
