@@ -1357,6 +1357,7 @@
 
       <nav class="flex gap-5 mt-3 mb-5 border-b" style="border-color:var(--border);">
         <button type="button" data-teacher-tab="progress" class="teacher-tab pb-2.5 text-sm font-bold" aria-selected="true">Tiến độ học tập</button>
+        <button type="button" data-teacher-tab="summary" class="teacher-tab pb-2.5 text-sm font-bold" aria-selected="false">Tổng kết lớp</button>
         <button type="button" data-teacher-tab="lessons" class="teacher-tab pb-2.5 text-sm font-bold" aria-selected="false">Quản lý bài học</button>
       </nav>
 
@@ -1400,6 +1401,24 @@
           </table>
         </div>
         <p id="teacher-progress-empty" class="hidden text-sm text-center py-8" style="color:var(--ink-faint);">Chưa có học sinh nào làm bài.</p>
+      </section>
+
+      <!-- ---- Panel: Tổng kết lớp ---- tỉ lệ hoàn thành cộng dồn của từng học sinh
+           trong khoảng bài đã học (cô chọn lớp + học phần + từ bài … đến bài …). -->
+      <section id="teacher-panel-summary" class="hidden">
+        <div class="flex justify-between items-end mb-3 gap-3 flex-wrap">
+          <div class="flex gap-2 flex-wrap items-end">
+            <label class="text-xs font-bold" style="color:var(--ink-faint);">Lớp<br><select id="cs-class" class="text-sm font-semibold px-3 py-2 rounded-lg border" style="border-color:var(--border); background:var(--surface-alt); color:var(--ink); max-width:100%;"></select></label>
+            <label class="text-xs font-bold" style="color:var(--ink-faint);">Học phần<br><select id="cs-module" class="text-sm font-semibold px-3 py-2 rounded-lg border" style="border-color:var(--border); background:var(--surface-alt); color:var(--ink); max-width:100%;"></select></label>
+            <label class="text-xs font-bold" style="color:var(--ink-faint);">Từ bài<br><select id="cs-from" class="text-sm font-semibold px-3 py-2 rounded-lg border" style="border-color:var(--border); background:var(--surface-alt); color:var(--ink); max-width:100%;"></select></label>
+            <label class="text-xs font-bold" style="color:var(--ink-faint);">Đã học đến bài<br><select id="cs-to" class="text-sm font-semibold px-3 py-2 rounded-lg border" style="border-color:var(--border); background:var(--surface-alt); color:var(--ink); max-width:100%;"></select></label>
+            <label class="text-xs font-bold" style="color:var(--ink-faint);">Sắp xếp<br><select id="cs-sort" class="text-sm font-semibold px-3 py-2 rounded-lg border" style="border-color:var(--border); background:var(--surface-alt); color:var(--ink); max-width:100%;"><option value="desc">Tỉ lệ cao → thấp</option><option value="asc">Tỉ lệ thấp → cao</option><option value="name">Theo tên</option></select></label>
+          </div>
+          <button type="button" id="cs-export" class="text-sm font-bold px-4 py-2 rounded-lg border flex items-center gap-2" style="border-color:var(--border); background:var(--surface-alt); color:var(--jade);">
+            <i class="fa-solid fa-file-excel"></i>Xuất Excel
+          </button>
+        </div>
+        <div id="cs-out"></div>
       </section>
 
       <!-- ---- Panel: Quản lý bài học ---- -->
@@ -23498,6 +23517,8 @@ const LESSONS = [
     teacherTabButtons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.teacherTab === tab)));
     document.getElementById("teacher-panel-progress").classList.toggle("hidden", tab !== "progress");
     document.getElementById("teacher-panel-lessons").classList.toggle("hidden", tab !== "lessons");
+    document.getElementById("teacher-panel-summary").classList.toggle("hidden", tab !== "summary");
+    if (tab === "summary") renderClassSummary();
   }
   teacherTabButtons.forEach((b) => b.addEventListener("click", () => switchTeacherTab(b.dataset.teacherTab)));
 
@@ -24307,14 +24328,16 @@ const LESSONS = [
     Promise.all([fetchAllScoreRows(), fetchPermissionsMap()])
       .then(function (results) {
         applyQuizScoreFixesToRows(results[0], results[1]);
-        teacherProgressCache = { rows: results[0], allLessons: allLessons, permMap: results[1] };
+        teacherProgressCache = { rows: results[0], allLessons: allLessons, permMap: results[1], at: new Date().toISOString() };
         renderTeacherProgressTable();
+        renderClassSummary();
       })
       .catch(function (err) {
         teacherProgressCache = { rows: [], allLessons: allLessons, permMap: {} };
         body.innerHTML = "";
         empty.textContent = "Không tải được tiến độ: " + (err.message || err.code);
         empty.classList.remove("hidden");
+        renderClassSummary();
       });
   }
 
@@ -24389,6 +24412,237 @@ const LESSONS = [
     }).catch(function (err) {
       alert("Không tải được dữ liệu để xuất CSV: " + (err.message || err.code));
     });
+  });
+
+  /* ---------------- TỔNG KẾT LỚP: tỉ lệ hoàn thành cộng dồn của từng học sinh ----------------
+     Tỉ lệ = số phần bài tập đã nộp (có điểm / đã gửi bài viết) ÷ tổng số phần bài tập của các bài
+     trong khoảng "Từ bài … Đã học đến bài …". Dùng chung dữ liệu với tab Tiến độ (teacherProgressCache). */
+  var CS_PART_LABEL = { quiz: "Điền từ", listen: "Nghe hiểu", video: "Video", readlisten: "Nghe đọc", wordbank: "Chọn từ điền trống", mockexam: "Bài tập tổng hợp" };
+  var csResult = null; // kết quả đang hiển thị, dùng để xuất Excel
+  function csEl(id) { return document.getElementById("cs-" + id); }
+  function csNum(v) { return typeof v === "number" && isFinite(v); }
+  // Các phần bài tập học sinh THỰC SỰ thấy trong 1 bài: [{ key, label }]
+  function csPartsOf(l) {
+    if (l.isListen) return listenExercisesOf(l.id).map(function (ex, i) { return { key: ex.key, label: "Bài " + (i + 1) }; });
+    if (l.isTc) {
+      var src = null;
+      Object.keys(TC_LESSONS).forEach(function (b) { TC_LESSONS[b].forEach(function (x) { if ("__tc__" + x.id === l.id) src = x; }); });
+      var out = [];
+      ((src && src.exercises) || []).forEach(function (ex, i) {
+        if (TC_AUTO[ex.type] || ex.type === "write") { var k = String(tcExNo(ex, i)); out.push({ key: k, label: "Bài " + k }); }
+      });
+      return out;
+    }
+    var noListen = /^yct[23]-\d+$/.test(l.id || "") || !!l.bookTest; // các bài này đã ẩn dạng "Nghe hiểu" (xem enterLesson)
+    return lessonApplicableParts(l).filter(function (p) { return !(p === "listen" && noListen); })
+      .map(function (p) { return { key: p, label: l.examOnly ? "Bài thi" : CS_PART_LABEL[p] || p }; });
+  }
+  // Kết quả 1 phần: null = chưa làm; { score } = đã làm (score null nếu là bài viết cô chấm)
+  function csPartResult(l, rec, key) {
+    if (!rec) return null;
+    if (l.isListen) { var lp = (rec.parts || {})[key]; return lp && csNum(lp.bestScore) ? { score: lp.bestScore } : null; }
+    if (l.isTc) {
+      var m = rec.mockexam;
+      if (!m) return null;
+      if (!m.parts) return m.lastAttemptAt ? { score: csNum(m.bestScore) ? m.bestScore : null } : null; // bản ghi kiểu cũ: nộp cả bài 1 lần
+      var tp = m.parts[key];
+      return tp ? { score: csNum(tp.ok) && tp.total ? (tp.ok / tp.total) * 100 : null } : null;
+    }
+    var r = key === "quiz" ? rec : rec[key];
+    return r && csNum(r.bestScore) ? { score: r.bestScore } : null;
+  }
+  function csShortLabel(l) {
+    if (l.isTc) return (/第[^课]*课/.exec(l.title) || [l.title])[0];
+    if (l.isListen) return l.title.replace("🎧 ", "");
+    if (l.examOnly) return l.title.split(" · ")[0];
+    return lessonNumberLabel(l) || l.title;
+  }
+  // Các học phần lớp được học, mỗi học phần kèm danh sách bài có bài tập.
+  function csModules(cls) {
+    var set = classPermissionSet(teacherProgressCache.permMap, cls), mods = {};
+    getDashboardLessons().forEach(function (l) {
+      var kind = dashboardKindOf(l.id);
+      if (l.isReview || kind === "tests" || kind === "mocks" || !lessonAllowedForClass(l, set)) return;
+      var parts = csPartsOf(l);
+      if (!parts.length) return;
+      var mod = dashboardModuleOf(l);
+      if (!mods[mod.key]) mods[mod.key] = { key: mod.key, label: mod.label, rank: mod.rank, lessons: [] };
+      mods[mod.key].lessons.push({ l: l, parts: parts, short: csShortLabel(l) });
+    });
+    return Object.keys(mods).map(function (k) { return mods[k]; }).sort(function (a, b) { return a.rank - b.rank; });
+  }
+  function csHasAccess(perms, l) {
+    if (l.isListen) return true;
+    var k = dashboardLevelKeyOf(l);
+    return !k || !!(perms[k] || perms[k.indexOf("yct") === 0 ? "yct" : "hsk"]);
+  }
+  function csStore(v) {
+    try {
+      if (v) localStorage.setItem("cohunglang_class_summary", JSON.stringify(v));
+      else return JSON.parse(localStorage.getItem("cohunglang_class_summary") || "{}") || {};
+    } catch (e) {}
+    return {};
+  }
+  function csFill(el, opts, val) {
+    el.innerHTML = opts.map(function (o) { return '<option value="' + escapeHtml(o[0]) + '">' + escapeHtml(o[1]) + "</option>"; }).join("");
+    el.value = opts.some(function (o) { return String(o[0]) === String(val); }) ? String(val) : opts.length ? String(opts[0][0]) : "";
+  }
+  // "Bài 1: Video, Nghe đọc" · các bài liền nhau chưa làm phần nào gộp thành "Bài 5 → Bài 8 (cả bài)"
+  function csMissingList(lessons, missing) {
+    var out = [], i = 0;
+    while (i < lessons.length) {
+      var m = missing[i];
+      if (m.length && m.length === lessons[i].parts.length) {
+        var j = i;
+        while (j + 1 < lessons.length && missing[j + 1].length && missing[j + 1].length === lessons[j + 1].parts.length) j++;
+        out.push(lessons[i].short + (j > i ? " → " + lessons[j].short : "") + " (cả bài)");
+        i = j + 1;
+      } else { if (m.length) out.push(lessons[i].short + ": " + m.join(", ")); i++; }
+    }
+    return out;
+  }
+  function renderClassSummary(changed) {
+    var out = csEl("out");
+    if (!out || document.getElementById("teacher-panel-summary").classList.contains("hidden")) return;
+    csResult = null;
+    function say(t) { out.innerHTML = '<p class="text-sm text-center py-8" style="color:var(--ink-faint);">' + escapeHtml(t) + "</p>"; }
+    var c = teacherProgressCache;
+    if (!c) { say(fbReady() ? "Đang tải..." : "Không kết nối được Firebase — không thể tải dữ liệu."); return; }
+    var permMap = c.permMap, saved = csStore(), classes = [];
+    Object.keys(permMap).forEach(function (e) { var k = permMap[e].class; if (k && classes.indexOf(k) < 0) classes.push(k); });
+    classes.sort(function (a, b) { return a.localeCompare(b); });
+    if (!classes.length) { say("Chưa tải được danh sách lớp. Cô đóng Dashboard rồi mở lại giúp em."); return; }
+    csFill(csEl("class"), classes.map(function (k) { return [k, k]; }), changed ? csEl("class").value : saved.last);
+    var cls = csEl("class").value;
+    var roster = Object.keys(permMap).filter(function (e) { return permMap[e].class === cls; });
+    var recs = {};
+    c.rows.forEach(function (r) { var e = String(r.email).toLowerCase(); (recs[e] = recs[e] || {})[r.lessonId] = r.record; });
+    var recOf = function (email, l) { return (recs[email.toLowerCase()] || {})[l.id]; };
+    var didAny = function (x) { return roster.some(function (e) { var r = recOf(e, x.l); return x.parts.some(function (p) { return csPartResult(x.l, r, p.key); }); }); };
+
+    var mods = csModules(cls), sv = (saved.classes || {})[cls] || {};
+    if (!mods.length) { ["module", "from", "to"].forEach(function (k) { csEl(k).innerHTML = ""; }); say('Lớp "' + cls + '" chưa được cấp quyền học phần nào.'); return; }
+    var modVal = changed && changed !== "class" ? csEl("module").value : sv.module;
+    if (!mods.some(function (m) { return m.key === modVal; })) {
+      // Mặc định: học phần lớp đã làm nhiều bài nhất
+      var best = mods[0], bestN = 0;
+      mods.forEach(function (m) { var n = m.lessons.filter(didAny).length; if (n > bestN) { best = m; bestN = n; } });
+      modVal = best.key;
+    }
+    csFill(csEl("module"), mods.map(function (m) { return [m.key, m.label]; }), modVal);
+    var mod = mods.find(function (m) { return m.key === csEl("module").value; });
+    var svm = (sv.mods || {})[mod.key] || {}, keep = changed && changed !== "class" && changed !== "module";
+    var idxOf = function (id) { return mod.lessons.findIndex(function (x) { return x.l.id === id; }); };
+    var from = keep ? Number(csEl("from").value) : Math.max(0, idxOf(svm.from));
+    var to = keep ? Number(csEl("to").value) : idxOf(svm.to);
+    if (to < 0) { to = 0; mod.lessons.forEach(function (x, i) { if (didAny(x)) to = i; }); } // mặc định: bài xa nhất lớp đã làm
+    if (from > to) { if (changed === "from") to = from; else from = to; }
+    var lessonOpts = mod.lessons.map(function (x, i) {
+      var t = x.l.isTc || x.l.isListen || x.l.examOnly ? x.l.title : lessonDisplayTitle(x.l);
+      return [i, t.length > 42 ? t.slice(0, 42) + "…" : t];
+    });
+    csFill(csEl("from"), lessonOpts, from);
+    csFill(csEl("to"), lessonOpts, to);
+    if (changed) {
+      saved.last = cls; saved.classes = saved.classes || {};
+      sv.module = mod.key; sv.mods = sv.mods || {};
+      if (keep) sv.mods[mod.key] = { from: mod.lessons[from].l.id, to: mod.lessons[to].l.id };
+      saved.classes[cls] = sv; csStore(saved);
+    }
+
+    var lessons = mod.lessons.slice(from, to + 1);
+    var total = lessons.reduce(function (n, x) { return n + x.parts.length; }, 0);
+    var rows = roster.map(function (email) {
+      var done = 0, sum = 0, nScore = 0, lastAt = null;
+      var missing = lessons.map(function (x) {
+        var rec = recOf(email, x.l), miss = [];
+        x.parts.forEach(function (p) {
+          var r = csPartResult(x.l, rec, p.key);
+          if (!r) { miss.push(p.label); return; }
+          done++;
+          if (r.score !== null) { sum += r.score; nScore++; }
+        });
+        var at = rec && scoreRowStats(rec).lastAt;
+        if (x.l.isTc && rec && rec.mockexam && rec.mockexam.updatedAt) at = rec.mockexam.updatedAt;
+        if (at && (!lastAt || new Date(at) > new Date(lastAt))) lastAt = at;
+        return miss;
+      });
+      return { name: permMap[email].name || email, access: csHasAccess(permMap[email].perms || {}, lessons[0].l), done: done, pct: Math.round((done / total) * 100),
+        avg: nScore ? Math.round(sum / nScore) : null, lastAt: lastAt, missing: csMissingList(lessons, missing) };
+    });
+    rows.forEach(function (r) { r.counted = r.access || r.done > 0; }); // chưa có quyền + chưa làm gì → không tính vào tỉ lệ lớp
+    var sort = csEl("sort").value, given = function (n) { return n.trim().split(/\s+/).reverse().join(" "); };
+    rows.sort(function (a, b) {
+      if (a.counted !== b.counted) return a.counted ? -1 : 1;
+      return (sort === "name" ? 0 : sort === "asc" ? a.done - b.done : b.done - a.done) || given(a.name).localeCompare(given(b.name), "vi");
+    });
+    var counted = rows.filter(function (r) { return r.counted; });
+    var clsDone = counted.reduce(function (n, r) { return n + r.done; }, 0), clsTotal = counted.length * total;
+    var clsPct = clsTotal ? Math.round((clsDone / clsTotal) * 100) : 0;
+    var range = lessons.length > 1 ? lessons[0].short + " → " + lessons[lessons.length - 1].short : lessons[0].short;
+    csResult = { cls: cls, module: mod.label, range: range, total: total, at: c.at, rows: rows, clsDone: clsDone, clsTotal: clsTotal, clsPct: clsPct };
+
+    var colOf = function (p) { return p >= 80 ? "var(--jade)" : p >= 50 ? "var(--accent)" : "#b4533c"; };
+    var bar = function (p) {
+      return '<div class="flex items-center gap-2"><div style="width:90px; height:8px; border-radius:4px; background:var(--border); overflow:hidden;"><div style="width:' + p + "%; height:100%; background:" + colOf(p) + ';"></div></div><b style="color:' + colOf(p) + ';">' + p + "%</b></div>";
+    };
+    out.innerHTML =
+      '<p class="text-sm mb-3" style="color:var(--ink-soft);"><b style="color:var(--jade);">' + escapeHtml(cls) + "</b> · " + escapeHtml(mod.label) + " · " + escapeHtml(range) + " (" + lessons.length + " bài, " + total + " phần bài tập) · tính đến " + formatDateTime(c.at) + "</p>" +
+      '<div class="overflow-x-auto rounded-xl border" style="border-color:var(--border);"><table class="data-table text-sm"><thead><tr><th>STT</th><th>Học sinh</th><th>Đã làm</th><th>Tỉ lệ</th><th>Điểm TB</th><th>Còn thiếu</th><th>Lần gần nhất</th></tr></thead><tbody>' +
+      rows.map(function (r, i) {
+        var miss = !r.counted ? "Chưa được cấp quyền học phần này — không tính vào tỉ lệ lớp"
+          : !r.missing.length ? '<span style="color:var(--jade);">✓ Đã làm đủ</span>'
+          : r.missing.length <= 2 ? r.missing.map(escapeHtml).join("<br>")
+          : "<details><summary style=\"cursor:pointer;\">Thiếu " + (total - r.done) + " phần — bấm để xem</summary>" + r.missing.map(escapeHtml).join("<br>") + "</details>";
+        return "<tr" + (r.counted ? "" : ' class="progress-row-notdone"') + "><td>" + (i + 1) + '</td><td class="font-bold">' + escapeHtml(r.name) + "</td><td>" + r.done + "/" + total + "</td><td>" + (r.counted ? bar(r.pct) : "—") + "</td><td>" + (r.avg === null ? "—" : r.avg) +
+          '</td><td style="white-space:normal; min-width:240px;">' + miss + "</td><td>" + formatDateTime(r.lastAt) + "</td></tr>";
+      }).join("") +
+      '<tr style="background:var(--surface-alt);"><td></td><td class="font-extrabold" style="color:var(--jade);">Cả lớp (' + counted.length + " học sinh)</td><td class=\"font-bold\">" + clsDone + "/" + clsTotal + "</td><td>" + bar(clsPct) + "</td><td></td><td></td><td></td></tr>" +
+      "</tbody></table></div>" +
+      '<p class="text-xs mt-2" style="color:var(--ink-faint);">"Đã làm" = đã nộp bài, không phụ thuộc điểm cao hay thấp. Điểm TB = trung bình điểm cao nhất của các phần đã làm (thang 100, chưa gồm câu viết cô chấm).' +
+      (lessons.some(function (x) { return x.l.bookTest; }) ? ' Phần "Test" theo sách chưa được web lưu kết quả nên không tính.' : "") + "</p>";
+  }
+  ["class", "module", "from", "to", "sort"].forEach(function (k) { csEl(k).addEventListener("change", function () { renderClassSummary(k); }); });
+
+  // Xuất Excel (thư viện chỉ tải khi bấm nút)
+  function csLoadXlsx() {
+    if (window.XLSX) return Promise.resolve();
+    return new Promise(function (ok, fail) {
+      var sc = document.createElement("script");
+      sc.src = "https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js";
+      sc.onload = ok; sc.onerror = function () { sc.remove(); fail(new Error("không tải được thư viện Excel, cô kiểm tra mạng rồi thử lại")); };
+      document.head.appendChild(sc);
+    });
+  }
+  csEl("export").addEventListener("click", function () {
+    var r = csResult;
+    if (!r) { alert("Chưa có dữ liệu để xuất."); return; }
+    csLoadXlsx().then(function () {
+      var X = window.XLSX, aoa = [
+        ["TỔNG KẾT TỈ LỆ HOÀN THÀNH BÀI TẬP — LỚP " + r.cls],
+        [r.module + " · " + r.range + " · " + r.total + " phần bài tập · tính đến " + formatDateTime(r.at)],
+        ["STT", "HỌ TÊN", "ĐÃ LÀM", "TỔNG", "TỈ LỆ", "ĐIỂM TB", "CÒN THIẾU", "LẦN GẦN NHẤT"],
+      ];
+      r.rows.forEach(function (x, i) {
+        aoa.push([i + 1, x.name, x.done, r.total, x.counted ? x.done / r.total : "", x.avg === null ? "" : x.avg, !x.counted ? "Chưa được cấp quyền" : x.missing.join("\n") || "Đã làm đủ", x.lastAt ? formatDateTime(x.lastAt) : ""]);
+      });
+      aoa.push(["", "CẢ LỚP", r.clsDone, r.clsTotal, r.clsTotal ? r.clsDone / r.clsTotal : 0, "", "", ""]);
+      var ws = X.utils.aoa_to_sheet(aoa), line = { style: "thin", color: { rgb: "BFBFBF" } }, last = aoa.length - 1;
+      for (var i = 0; i <= last; i++) for (var j = 0; j < 8; j++) {
+        var ref = X.utils.encode_cell({ r: i, c: j }), cell = ws[ref] || (ws[ref] = { t: "s", v: "" });
+        cell.s = { font: { name: "Times New Roman", sz: i === 0 ? 16 : 13, bold: i === 0 || i === 2 || i === last, color: { rgb: i === 2 ? "FFFFFF" : "1F2937" } }, alignment: { vertical: "center", wrapText: i > 1, horizontal: i > 1 && j !== 1 && j !== 6 ? "center" : "left" } };
+        if (i >= 2) cell.s.border = { top: line, bottom: line, left: line, right: line };
+        if (i === 2) cell.s.fill = { fgColor: { rgb: "1F3864" } };
+        if (i === last) cell.s.fill = { fgColor: { rgb: "E7EEF7" } };
+        if (i > 2 && j === 4) cell.z = "0%";
+      }
+      ws["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 7 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } }];
+      ws["!cols"] = [6, 28, 10, 10, 10, 11, 55, 20].map(function (w) { return { wch: w }; });
+      ws["!rows"] = aoa.map(function (a, i) { return { hpt: i > 2 && i < last ? Math.max(24, String(a[6]).split("\n").reduce(function (n, t) { return n + Math.ceil(t.length / 45); }, 0) * 18 + 6) : 26 }; });
+      var wb = X.utils.book_new();
+      X.utils.book_append_sheet(wb, ws, "Tổng kết");
+      X.writeFile(wb, ("Tong ket lop " + r.cls).replace(/[\\/:*?"<>|]/g, "-") + ".xlsx");
+    }).catch(function (err) { alert("Không xuất được Excel: " + (err.message || err)); });
   });
 
   /* ---------------- Quản lý bài học: sửa câu hỏi / tạo bài mới ---------------- */
