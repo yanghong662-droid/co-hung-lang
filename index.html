@@ -1451,7 +1451,7 @@
         <table class="data-table text-sm">
           <thead>
             <tr>
-              <th>Bài học</th><th>Điền từ</th><th>Nghe hiểu</th><th>Video</th><th>Nghe đọc</th><th>Bài tập tổng hợp / Test học phần / Đề thi mô phỏng</th><th>Số lần làm</th><th>Gần nhất</th>
+              <th>Bài học</th><th>Điền từ</th><th>Nghe hiểu</th><th>Video</th><th>Nghe đọc</th><th>Test</th><th>Bài tập tổng hợp / Test học phần / Đề thi mô phỏng</th><th>Số lần làm</th><th>Gần nhất</th>
             </tr>
           </thead>
           <tbody id="student-history-body"></tbody>
@@ -15294,7 +15294,7 @@ const LESSONS = [
     // Dạng 5 "Nghe đọc" hiện cho mọi chương trình (YCT và HSK 3.0).
     btnSubtabReadlisten.classList.remove("hidden");
     // YCT 2: bỏ dạng "Nghe hiểu", thay bằng "Test" (bài Test cuối bài trong sách) đặt sau "Nghe đọc".
-    btnSubtabListenq.classList.toggle("hidden", /^yct[23]-\d+$/.test(lesson.id || "") || !!lesson.bookTest);
+    btnSubtabListenq.classList.toggle("hidden", lessonHidesListen(lesson));
     btnSubtabBooktest.classList.toggle("hidden", !lesson.bookTest);
     buildBookTest();
     // YCT 1-6 không còn dạng ⑥ "Đề thi mô phỏng" trong tab Luyện tập — ẩn nút
@@ -21604,6 +21604,7 @@ const LESSONS = [
     }));
     el.querySelector(".bt-submit").addEventListener("click", () => {
       let ok = 0; const rows = el.querySelectorAll(".bt-row");
+      const picked = el.querySelectorAll(".bt-opt.is-picked").length;
       rows.forEach((r) => {
         const p = r.querySelector(".bt-opt.is-picked"), a = r.getAttribute("data-ans"), right = p && p.getAttribute("data-v") === a;
         if (right) ok++;
@@ -21614,9 +21615,28 @@ const LESSONS = [
       });
       done = true;
       el.querySelector(".bt-score").textContent = "Kết quả: " + ok + " / " + rows.length + " câu đúng" + (ok === rows.length ? " 🎉" : "");
+      if (picked && rows.length) saveBookTestScore(Math.round(ok / rows.length * 100)); // để trống hết thì không tính là đã làm
       el.querySelector(".bt-submit").classList.add("hidden"); el.querySelector(".bt-redo").classList.remove("hidden");
     });
     el.querySelector(".bt-redo").addEventListener("click", buildBookTest);
+  }
+
+  // Lưu điểm phần "Test" theo sách vào trường con "booktest" của bản ghi bài học.
+  function saveBookTestScore(score100) {
+    if (!state.lesson || state.lesson.isReview) return;
+    const scores = loadScores();
+    const lessonId = state.lesson.id;
+    const record = scores[lessonId] || {};
+    const prev = record.booktest;
+    record.booktest = {
+      bestScore: prev ? Math.max(prev.bestScore, score100) : score100,
+      lastScore: score100,
+      attempts: prev ? prev.attempts + 1 : 1,
+      lastAttemptAt: new Date().toISOString(),
+    };
+    scores[lessonId] = record;
+    saveScores(scores);
+    syncScoreToCloud(lessonId, record);
   }
 
   /* ---- Dạng 7: CHỌN TỪ ĐIỀN TRỐNG (lesson.wordBank = { bank: [5 từ], items: [{prompt, answer}] }) ---- */
@@ -23605,6 +23625,7 @@ const LESSONS = [
             (s.listen && typeof s.listen.bestScore === "number" && isFinite(s.listen.bestScore) ? s.listen.bestScore + "/100" : "—") + "</td><td>" +
             (s.video && typeof s.video.bestScore === "number" && isFinite(s.video.bestScore) ? s.video.bestScore + "/100" : "—") + "</td><td>" +
             (s.readlisten && typeof s.readlisten.bestScore === "number" && isFinite(s.readlisten.bestScore) ? s.readlisten.bestScore + "/100" : "—") + "</td><td>" +
+            (s.booktest && typeof s.booktest.bestScore === "number" && isFinite(s.booktest.bestScore) ? s.booktest.bestScore + "/100" : "—") + "</td><td>" +
             (s.mockexam && typeof s.mockexam.bestScore === "number" && isFinite(s.mockexam.bestScore) ? s.mockexam.bestScore + "/100" + (s.mockexam.lastScore !== undefined && s.mockexam.lastScore !== null && s.mockexam.lastScore !== s.mockexam.bestScore ? ' <span class="text-xs" style="color:var(--ink-faint);">(gần nhất: ' + s.mockexam.lastScore + ")</span>" : "") : "—") + "</td><td>" +
             entry.stats.totalAttempts + "</td><td>" + formatDateTime(entry.stats.lastAt) + "</td></tr>"
           );
@@ -23738,7 +23759,8 @@ const LESSONS = [
       (s.video && s.video.attempts ? s.video.attempts : 0) +
       (s.readlisten && s.readlisten.attempts ? s.readlisten.attempts : 0) +
       (s.mockexam && s.mockexam.attempts ? s.mockexam.attempts : 0) +
-      (s.wordbank && s.wordbank.attempts ? s.wordbank.attempts : 0);
+      (s.wordbank && s.wordbank.attempts ? s.wordbank.attempts : 0) +
+      (s.booktest && s.booktest.attempts ? s.booktest.attempts : 0);
     var timestamps = [
       s.lastAttemptAt,
       s.listen && s.listen.lastAttemptAt,
@@ -23746,6 +23768,7 @@ const LESSONS = [
       s.readlisten && s.readlisten.lastAttemptAt,
       s.mockexam && s.mockexam.lastAttemptAt,
       s.wordbank && s.wordbank.lastAttemptAt,
+      s.booktest && s.booktest.lastAttemptAt,
     ].filter(Boolean);
     var lastAt = timestamps.length ? timestamps.reduce(function (a, b) { return new Date(a) > new Date(b) ? a : b; }) : null;
     return { totalAttempts: totalAttempts, lastAt: lastAt };
@@ -23774,12 +23797,14 @@ const LESSONS = [
   // Điều kiện của từng dạng lấy Y HỆT các hàm buildQuiz()/buildListenQuiz()/
   // buildVideoQuiz()/buildReadListenQuiz()/buildMockExam() đang dùng để
   // quyết định hiện bài tập hay hiện màn hình rỗng.
+  // Bài đã thay "Nghe hiểu" bằng "Test" theo sách → nút "Nghe hiểu" bị ẩn (dùng chung cho enterLesson và Dashboard).
+  function lessonHidesListen(lesson) { return !!lesson && (/^yct[23]-\d+$/.test(lesson.id || "") || !!lesson.bookTest); }
   function lessonApplicableParts(lesson) {
     if (lesson && lesson.isTest) return ["mockexam"]; // Test học phần chỉ có 1 phần làm bài
     var parts = [];
     if (lesson && Array.isArray(lesson.quiz) && lesson.quiz.length > 0) parts.push("quiz");
     var sentCount = countReadableSentences(lesson);
-    if (sentCount >= 2) parts.push("listen");
+    if (sentCount >= 2 && !lessonHidesListen(lesson)) parts.push("listen");
     if (lesson && lesson.program !== "hsk3" && lesson.program !== "hsk2") {
       var vids = getLessonVideoQuizzes(lesson).filter(function (vq) {
         return vq && vq.youtubeId && Array.isArray(vq.questions) && vq.questions.length > 0;
@@ -23789,6 +23814,7 @@ const LESSONS = [
     if (sentCount >= 2) parts.push("readlisten"); // Nghe đọc: cả YCT và HSK 3.0
     if (lesson && lesson.program !== "yct" && Array.isArray(lesson.mockExam) && lesson.mockExam.length > 0) parts.push("mockexam");
     if (lesson && lesson.wordBank) parts.push("wordbank");
+    if (lesson && lesson.bookTest) parts.push("booktest");
     return parts;
   }
 
@@ -24035,6 +24061,7 @@ const LESSONS = [
     { part: "listen", label: "Điểm Nghe hiểu" },
     { part: "video", label: "Điểm Video" },
     { part: "readlisten", label: "Điểm Nghe đọc" },
+    { part: "booktest", label: "Điểm Test" },
     { part: "wordbank", label: "Điểm Chọn từ điền trống" },
     { part: "mockexam", label: "Điểm Bài tập tổng hợp" },
   ];
@@ -24208,7 +24235,7 @@ const LESSONS = [
     var partCols = [];
     if (kind === "lessons") {
       var used = {};
-      visibleGroups.forEach(function (g) { (g.applicableParts || []).forEach(function (p) { used[p] = true; }); });
+      visibleGroups.forEach(function (g) { (g.applicableParts || []).forEach(function (p) { used[p] = true; }); if (!used.listen && g.rows.some(function (r) { return r.record && r.record.listen; })) used.listen = true; });
       partCols = DASH_PART_COLS.filter(function (c) { return used[c.part]; });
       if (!partCols.length) partCols = DASH_PART_COLS.slice();
     }
@@ -24270,7 +24297,7 @@ const LESSONS = [
             if (kind === "lessons") {
               var pct = lessonCompletionPercent(s, g.applicableParts || []);
               cells = partCols.map(function (c) {
-                var applicable = (g.applicableParts || []).indexOf(c.part) !== -1;
+                var applicable = (g.applicableParts || []).indexOf(c.part) !== -1 || !!(c.part === "listen" && s.listen);
                 return "<td>" + (applicable ? dashPartScoreCell(s, c.part, row.email, g.lessonId) : '<span style="color:var(--ink-faint);">·</span>') + "</td>";
               }).join("") + "<td>" + (pct === null ? "—" : pct + "%") + "</td>";
             } else if (kind === "listens") {
@@ -24375,7 +24402,7 @@ const LESSONS = [
     applyQuizScoreFixesToRows(rows, results[1]);
     var permMap = results[1];
     var groups = groupScoreRowsByLesson(rows, allLessons);
-    var header = ["Bài học", "Chương trình", "Tên học sinh", "Lớp", "Email học sinh", "Điểm Điền từ", "Điểm Nghe hiểu", "Điểm Video", "Điểm Nghe đọc", "Điểm Bài tập tổng hợp", "Số lần làm", "Lần gần nhất"];
+    var header = ["Bài học", "Chương trình", "Tên học sinh", "Lớp", "Email học sinh", "Điểm Điền từ", "Điểm Nghe hiểu", "Điểm Video", "Điểm Nghe đọc", "Điểm Test", "Điểm Bài tập tổng hợp", "Số lần làm", "Lần gần nhất"];
     var lines = [header.map(csvEscape).join(",")];
     groups.forEach(function (g) {
       g.rows.forEach(function (row) {
@@ -24392,6 +24419,7 @@ const LESSONS = [
           s.listen && typeof s.listen.bestScore === "number" && isFinite(s.listen.bestScore) ? s.listen.bestScore : "",
           s.video && typeof s.video.bestScore === "number" && isFinite(s.video.bestScore) ? s.video.bestScore : "",
           s.readlisten && typeof s.readlisten.bestScore === "number" && isFinite(s.readlisten.bestScore) ? s.readlisten.bestScore : "",
+          s.booktest && typeof s.booktest.bestScore === "number" && isFinite(s.booktest.bestScore) ? s.booktest.bestScore : "",
           s.mockexam && typeof s.mockexam.bestScore === "number" && isFinite(s.mockexam.bestScore) ? s.mockexam.bestScore : "",
           stats.totalAttempts,
           formatDateTime(stats.lastAt),
@@ -24417,7 +24445,7 @@ const LESSONS = [
   /* ---------------- TỔNG KẾT LỚP: tỉ lệ hoàn thành cộng dồn của từng học sinh ----------------
      Tỉ lệ = số phần bài tập đã nộp (có điểm / đã gửi bài viết) ÷ tổng số phần bài tập của các bài
      trong khoảng "Từ bài … Đã học đến bài …". Dùng chung dữ liệu với tab Tiến độ (teacherProgressCache). */
-  var CS_PART_LABEL = { quiz: "Điền từ", listen: "Nghe hiểu", video: "Video", readlisten: "Nghe đọc", wordbank: "Chọn từ điền trống", mockexam: "Bài tập tổng hợp" };
+  var CS_PART_LABEL = { quiz: "Điền từ", listen: "Nghe hiểu", video: "Video", readlisten: "Nghe đọc", booktest: "Test", wordbank: "Chọn từ điền trống", mockexam: "Bài tập tổng hợp" };
   var csResult = null; // kết quả đang hiển thị, dùng để xuất Excel
   function csEl(id) { return document.getElementById("cs-" + id); }
   function csNum(v) { return typeof v === "number" && isFinite(v); }
@@ -24433,9 +24461,7 @@ const LESSONS = [
       });
       return out;
     }
-    var noListen = /^yct[23]-\d+$/.test(l.id || "") || !!l.bookTest; // các bài này đã ẩn dạng "Nghe hiểu" (xem enterLesson)
-    return lessonApplicableParts(l).filter(function (p) { return !(p === "listen" && noListen); })
-      .map(function (p) { return { key: p, label: l.examOnly ? "Bài thi" : CS_PART_LABEL[p] || p }; });
+    return lessonApplicableParts(l).map(function (p) { return { key: p, label: l.examOnly ? "Bài thi" : CS_PART_LABEL[p] || p }; });
   }
   // Kết quả 1 phần: null = chưa làm; { score } = đã làm (score null nếu là bài viết cô chấm)
   function csPartResult(l, rec, key) {
@@ -24600,7 +24626,7 @@ const LESSONS = [
       '<tr style="background:var(--surface-alt);"><td></td><td class="font-extrabold" style="color:var(--jade);">Cả lớp (' + counted.length + " học sinh)</td><td class=\"font-bold\">" + clsDone + "/" + clsTotal + "</td><td>" + bar(clsPct) + "</td><td></td><td></td><td></td></tr>" +
       "</tbody></table></div>" +
       '<p class="text-xs mt-2" style="color:var(--ink-faint);">"Đã làm" = đã nộp bài, không phụ thuộc điểm cao hay thấp. Điểm TB = trung bình điểm cao nhất của các phần đã làm (thang 100, chưa gồm câu viết cô chấm).' +
-      (lessons.some(function (x) { return x.l.bookTest; }) ? ' Phần "Test" theo sách chưa được web lưu kết quả nên không tính.' : "") + "</p>";
+      (lessons.some(function (x) { return x.l.bookTest; }) ? ' Phần "Test" theo sách chỉ được lưu từ 26/12/2026; bạn nào làm trước ngày này cần làm lại phần Test.' : "") + "</p>";
   }
   ["class", "module", "from", "to", "sort"].forEach(function (k) { csEl(k).addEventListener("change", function () { renderClassSummary(k); }); });
 
@@ -26150,7 +26176,7 @@ const LESSONS = [
           if (!rec || typeof rec !== "object" || /^_[^_]/.test(lessonId)) return;
           let changed = false;
           const fixed = Object.assign({}, rec);
-          ["listen", "video", "readlisten", "mockexam", "wordbank"].forEach((part) => {
+          ["listen", "video", "readlisten", "mockexam", "wordbank", "booktest"].forEach((part) => {
             if (isCorruptPart(fixed[part])) { delete fixed[part]; changed = true; }
           });
           if (changed) { upd[lessonId] = fixed; local[lessonId] = fixed; }
