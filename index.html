@@ -7249,8 +7249,9 @@ const LESSONS = [
   },
   { id: "yct4-4", program: "yct", level: "YCT 4",
     title: "我感冒了。", pinyin: "Wǒ gǎnmào le.", meaning: "Tôi bị cảm rồi.",
-    bookRead: { img: "assets/mockexam/yct4-4-baidoc.jpg" }, // audio: chờ cô gửi (yct4/yct4-4-baidoc.mp3, -tumoi.mp3)
-    bookStory: { title: "狐狸生病了吗？ (Cáo bị ốm à?)", img: "assets/mockexam/yct4-4-ministory.jpg", words: [["狐狸", "húli", "Danh từ", "con cáo"], ["救命", "jiùmìng", "Động từ", "cứu mạng, cứu với"]] },
+    bookRead: { img: "assets/mockexam/yct4-4-baidoc.jpg", audio: "assets/audio/yct4/yct4-4-baidoc.mp3", vocabAudio: "assets/audio/yct4/yct4-4-tumoi.mp3" },
+    bookStory: { title: "狐狸生病了吗？ (Cáo bị ốm à?)", img: "assets/mockexam/yct4-4-ministory.jpg", audio: "assets/audio/yct4/yct4-4-ministory.mp3", words: [["狐狸", "húli", "Danh từ", "con cáo"], ["救命", "jiùmìng", "Động từ", "cứu mạng, cứu với"]] },
+    bookTest: { parts: [{"title": "1. Listening: nghe rồi chọn ✓ (đúng với tranh) hoặc ✗", "audio": "assets/audio/yct4/yct4-4-test.mp3", "opts": "tf", "start": 1, "items": [{"img": "assets/mockexam/yct4-4-tl1.jpg"}, {"img": "assets/mockexam/yct4-4-tl2.jpg"}, {"img": "assets/mockexam/yct4-4-tl3.jpg"}, {"img": "assets/mockexam/yct4-4-tl4.jpg"}], "ans": ["✓", "✓", "✓", "✗"]}, {"title": "2. Reading: chọn tranh A, B, C hoặc D hợp với hội thoại", "opts": "ABCD", "start": 5, "bankImg": "assets/mockexam/yct4-4-trbank.jpg", "items": [{"zh": "A：你爷爷的身体好些了吗？", "zh2": "B：好多了，今天就可以出院了。"}, {"zh": "A：她怎么了？", "zh2": "B：没事儿，她昨天睡得太晚了。"}, {"zh": "A：你奶奶身体怎么样？", "zh2": "B：很好，她每天都去跑步，很少生病。"}, {"zh": "A：你身体不舒服？", "zh2": "B：没有，我太累了，想休息几分钟。"}], "ans": ["D", "A", "C", "B"]}] },
     mockExamPartLabel: "Bài", mockExam: [
       {"kind": "fill", "section": "read", "part": 1, "prompt": "Bài 1 · Chọn từ có âm tiết mang thanh nhẹ\n(1) 身体　舒服　生病", "options": ["身体", "舒服", "生病"], "answer": "舒服"},
       {"kind": "fill", "section": "read", "part": 1, "prompt": "Bài 1 · Chọn từ có âm tiết mang thanh nhẹ\n(2) 休息　感冒　吃药", "options": ["休息", "感冒", "吃药"], "answer": "休息"},
@@ -7304,7 +7305,8 @@ const LESSONS = [
   },
   { id: "yct4-5", program: "yct", level: "YCT 4",
     title: "把门关上。", pinyin: "Bǎ mén guānshang.", meaning: "Đóng cửa lại.",
-    bookRead: { img: "assets/mockexam/yct4-5-baidoc.jpg" }, // audio: chờ cô gửi (yct4/yct4-5-baidoc.mp3, -tumoi.mp3)
+    bookRead: { img: "assets/mockexam/yct4-5-baidoc.jpg", audio: "assets/audio/yct4/yct4-5-baidoc.mp3", vocabAudio: "assets/audio/yct4/yct4-5-tumoi.mp3" },
+    bookTest: { parts: [{"title": "1. Listening: nghe rồi chọn câu trả lời A, B hoặc C", "audio": "assets/audio/yct4/yct4-5-test.mp3", "opts": "ABC", "start": 1, "items": [{"zh": "A 它把菜吃了　　B 它把鱼吃了　　C 它把面包吃了"}, {"zh": "A 把门关上　　B 把药吃了　　C 把水喝了"}, {"zh": "A 水　　B 牛奶　　C 果汁"}, {"zh": "A 在吃鱼　　B 看鱼游泳　　C 在洗澡"}], "ans": ["B", "A", "C", "B"]}, {"title": "2. Reading: chọn tranh A, B, C hoặc D hợp với hội thoại", "opts": "ABCD", "start": 5, "bankImg": "assets/mockexam/yct4-5-trbank.jpg", "items": [{"zh": "A：把菜吃了。", "zh2": "B：我吃饱了，不想吃了。"}, {"zh": "A：妈妈，我们出去玩儿吧。", "zh2": "B：妈妈把菜做好了，吃了饭再出去玩儿。"}, {"zh": "A：你觉得这两杯果汁哪个好喝？", "zh2": "B：我觉得都很好喝。"}, {"zh": "A：下雨了。", "zh2": "B：快进来吧，别感冒了。"}], "ans": ["C", "A", "B", "D"]}] },
     mockExamPartLabel: "Bài", mockExam: [
       {"kind": "fill", "section": "read", "part": 1, "prompt": "Bài 1 · Chọn pinyin đúng của từ\n(1) 菜", "options": ["cài", "cāi", "cǎi", "chài"], "answer": "cài"},
       {"kind": "fill", "section": "read", "part": 1, "prompt": "Bài 1 · Chọn pinyin đúng của từ\n(2) 洗澡", "options": ["xǐzǎo", "xīzǎo", "xǐzhǎo", "xìzào"], "answer": "xǐzǎo"},
@@ -7372,8 +7374,9 @@ const LESSONS = [
   },
   { id: "yct4-6", program: "yct", level: "YCT 4",
     title: "你去过我们的新教室吗？", pinyin: "Nǐ qùguo wǒmen de xīn jiàoshì ma?", meaning: "Bạn đã từng đến lớp học mới của chúng tôi chưa?",
-    bookRead: { img: "assets/mockexam/yct4-6-baidoc.jpg" }, // audio: chờ cô gửi (yct4/yct4-6-baidoc.mp3, -tumoi.mp3)
-    bookStory: { title: "鞋下边的画儿 (Bức tranh dưới đế giày)", img: "assets/mockexam/yct4-6-ministory.jpg", words: [["下边", "xiàbian", "Danh từ", "bên dưới"], ["画儿", "huàr", "Danh từ", "bức tranh"], ["比一比", "bǐ yi bǐ", "Cụm động từ", "thi thử, so thử"], ["先", "xiān", "Phó từ", "trước, trước tiên"], ["大卫", "Dàwèi", "Danh từ riêng", "David (tên người)"], ["分出", "fēnchū", "Động từ", "phân biệt ra"], ["帮", "bāng", "Động từ", "giúp"], ["得", "dé", "Động từ", "được, đạt được"]] },
+    bookRead: { img: "assets/mockexam/yct4-6-baidoc.jpg", audio: "assets/audio/yct4/yct4-6-baidoc.mp3", vocabAudio: "assets/audio/yct4/yct4-6-tumoi.mp3" },
+    bookStory: { title: "鞋下边的画儿 (Bức tranh dưới đế giày)", img: "assets/mockexam/yct4-6-ministory.jpg", audio: "assets/audio/yct4/yct4-6-ministory.mp3", words: [["下边", "xiàbian", "Danh từ", "bên dưới"], ["画儿", "huàr", "Danh từ", "bức tranh"], ["比一比", "bǐ yi bǐ", "Cụm động từ", "thi thử, so thử"], ["先", "xiān", "Phó từ", "trước, trước tiên"], ["大卫", "Dàwèi", "Danh từ riêng", "David (tên người)"], ["分出", "fēnchū", "Động từ", "phân biệt ra"], ["帮", "bāng", "Động từ", "giúp"], ["得", "dé", "Động từ", "được, đạt được"]] },
+    bookTest: { parts: [{"title": "1. Listening: nghe rồi chọn ✓ (đúng với tranh) hoặc ✗", "audio": "assets/audio/yct4/yct4-6-test.mp3", "opts": "tf", "start": 1, "items": [{"img": "assets/mockexam/yct4-6-tl1.jpg"}, {"img": "assets/mockexam/yct4-6-tl2.jpg"}, {"img": "assets/mockexam/yct4-6-tl3.jpg"}, {"img": "assets/mockexam/yct4-6-tl4.jpg"}], "ans": ["✗", "✓", "✗", "✓"]}, {"title": "2. Reading: chọn A, B hoặc C điền vào（　）", "opts": "ABC", "start": 5, "items": [{"zh": "女：我中午吃多了，晚上不吃了。<br>男：那我们出去（　　）。", "zh2": "A 吃饭　　B 吃中国菜　　C 走走"}, {"zh": "男：哪个是你的房间？<br>女：左边的是我的，（　　）的是我姐姐的。", "zh2": "A 右边　　B 学校　　C 商店"}, {"zh": "男：喂，白老师，我到学校了，你在哪儿？<br>女：我在你的（　　）边。", "zh2": "A 里　　B 外　　C 后"}, {"zh": "男：前边有家新饭店，一起吃点儿吧？<br>女：我吃（　　），谢谢你。", "zh2": "A 没　　B 过　　C 了"}], "ans": ["C", "A", "C", "C"]}] },
     mockExamPartLabel: "Bài", mockExam: [
       {"kind": "fill", "section": "read", "part": 1, "prompt": "Bài 1 · Tìm hai chữ có cùng vận mẫu trong hai từ\n(1) 去过　左边", "options": ["过、左", "去、边", "过、边", "去、左"], "answer": "过、左"},
       {"kind": "fill", "section": "read", "part": 1, "prompt": "Bài 1 · Tìm hai chữ có cùng vận mẫu trong hai từ\n(2) 教室　漂亮", "options": ["教、漂", "室、亮", "教、亮", "室、漂"], "answer": "教、漂"},
