@@ -7432,7 +7432,8 @@ const LESSONS = [
   },
   { id: "yct4-7", program: "yct", level: "YCT 4",
     title: "你们每天怎么去学校？", pinyin: "Nǐmen měi tiān zěnme qù xuéxiào?", meaning: "Hằng ngày các bạn đi học bằng gì?",
-    bookRead: { img: "assets/mockexam/yct4-7-baidoc.jpg" }, // audio: chờ cô gửi (yct4/yct4-7-baidoc.mp3, -tumoi.mp3)
+    bookRead: { img: "assets/mockexam/yct4-7-baidoc.jpg", audio: "assets/audio/yct4/yct4-7-baidoc.mp3", vocabAudio: "assets/audio/yct4/yct4-7-tumoi.mp3" },
+    bookTest: { parts: [{"title": "1. Listening: nghe rồi chọn câu trả lời A, B hoặc C", "audio": "assets/audio/yct4/yct4-7-test.mp3", "opts": "ABC", "start": 1, "items": [{"zh": "A 不知道　　B 对　　C 不对"}, {"zh": "A 动物园　　B 车站　　C 学校"}, {"zh": "A 很远　　B 很近　　C 不知道"}, {"zh": "A 学校前边　　B 学校后边　　C 学校旁边"}], "ans": ["C", "B", "B", "C"]}, {"title": "2. Reading: chọn tranh A, B, C hoặc D hợp với hội thoại", "opts": "ABCD", "start": 5, "bankImg": "assets/mockexam/yct4-7-trbank.jpg", "items": [{"zh": "A：您好，您知道去动物园的路吗？", "zh2": "B：知道。就在前边，再走5分钟就到了。"}, {"zh": "A：你们怎么去动物园？", "zh2": "B：坐公共汽车。"}, {"zh": "A：你见过大熊猫吗？", "zh2": "B：我在动物园见过，很可爱。"}, {"zh": "A：你妈妈旁边那个人是谁？", "zh2": "B：是她的学生。"}], "ans": ["D", "A", "B", "C"]}] },
     mockExamPartLabel: "Bài", mockExam: [
       {"kind": "fill", "section": "read", "part": 1, "prompt": "Bài 1 · Chọn vận mẫu đúng để hoàn thành pinyin\n(1) 车站　chēzh___", "options": ["àn", "àng", "èn", "ài"], "answer": "àn", "image": "assets/mockexam/yct4-hd7-1a.jpg"},
       {"kind": "fill", "section": "read", "part": 1, "prompt": "Bài 1 · Chọn vận mẫu đúng để hoàn thành pinyin\n(2) 很远　hěn y___", "options": ["uǎn", "uān", "ǎn", "uǎng"], "answer": "uǎn", "image": "assets/mockexam/yct4-hd7-1b.jpg"},
@@ -7492,8 +7493,9 @@ const LESSONS = [
   },
   { id: "yct4-8", program: "yct", level: "YCT 4",
     title: "要下雨了。", pinyin: "Yào xiàyǔ le.", meaning: "Trời sắp mưa rồi.",
-    bookRead: { img: "assets/mockexam/yct4-8-baidoc.jpg" }, // audio: chờ cô gửi (yct4/yct4-8-baidoc.mp3, -tumoi.mp3)
-    bookStory: { title: "乌龟的表 (Đồng hồ của rùa)", img: "assets/mockexam/yct4-8-ministory.jpg", words: [["表", "biǎo", "Danh từ", "đồng hồ đeo tay"]] },
+    bookRead: { img: "assets/mockexam/yct4-8-baidoc.jpg", audio: "assets/audio/yct4/yct4-8-baidoc.mp3", vocabAudio: "assets/audio/yct4/yct4-8-tumoi.mp3" },
+    bookStory: { title: "乌龟的表 (Đồng hồ của rùa)", img: "assets/mockexam/yct4-8-ministory.jpg", audio: "assets/audio/yct4/yct4-8-ministory.mp3", words: [["表", "biǎo", "Danh từ", "đồng hồ đeo tay"]] },
+    bookTest: { parts: [{"title": "1. Listening: nghe rồi chọn tranh A, B, C hoặc D", "audio": "assets/audio/yct4/yct4-8-test.mp3", "opts": "ABCD", "start": 1, "bankImg": "assets/mockexam/yct4-8-test1.jpg", "items": [{}, {}, {}, {}], "ans": ["C", "D", "A", "B"]}, {"title": "2. Reading: chọn A, B hoặc C điền vào（　）", "opts": "ABC", "start": 5, "items": [{"zh": "A：我的雨伞（　　）了。<br>B：我这儿还有一把，你拿去吧。", "zh2": "A 好　　B 坏　　C 多"}, {"zh": "A：我能用你的手机吗？<br>B：可以。你自己去（　　）吧。", "zh2": "A 玩　　B 开　　C 拿"}, {"zh": "A：你的车开得太（　　）了，快一点儿吧。<br>B：还有时间，不会迟到的。", "zh2": "A 慢　　B 快　　C 后"}, {"zh": "A：快起床，7点半了，要（　　）了。<br>B：爷爷，今天是星期六。", "zh2": "A 感冒　　B 迟到　　C 上网"}], "ans": ["B", "C", "A", "B"]}] },
     mockExamPartLabel: "Bài", mockExam: [
       {"kind": "fill", "section": "read", "part": 1, "prompt": "Bài 1 · Chữ này có vận mẫu nào?\n(1) 蓝", "options": ["ao", "an", "ai", "i"], "answer": "an", "fixedOrder": true},
       {"kind": "fill", "section": "read", "part": 1, "prompt": "Bài 1 · Chữ này có vận mẫu nào?\n(2) 包", "options": ["ao", "an", "ai", "i"], "answer": "ao", "fixedOrder": true},
@@ -7561,8 +7563,9 @@ const LESSONS = [
   },
   { id: "yct4-9", program: "yct", level: "YCT 4",
     title: "你是什么时候去的？", pinyin: "Nǐ shì shénme shíhou qù de?", meaning: "Bạn đi lúc nào vậy?",
-    bookRead: { img: "assets/mockexam/yct4-9-baidoc.jpg" }, // audio: chờ cô gửi (yct4/yct4-9-baidoc.mp3, -tumoi.mp3)
-    bookStory: { title: "我们的家在哪儿？ (Nhà của chúng ta ở đâu?)", img: "assets/mockexam/yct4-9-ministory.jpg", words: [["什么样", "shénmeyàng", "Đại từ nghi vấn", "như thế nào, ra sao"], ["那里", "nàli", "Đại từ", "ở đó, nơi đó"], ["广场", "guǎngchǎng", "Danh từ", "quảng trường"], ["墙", "qiáng", "Danh từ", "bức tường"], ["山", "shān", "Danh từ", "núi"], ["最好", "zuì hǎo", "Cụm tính từ", "tốt nhất, ngon nhất"], ["竹子", "zhúzi", "Danh từ", "cây tre, trúc"]] },
+    bookRead: { img: "assets/mockexam/yct4-9-baidoc.jpg", audio: "assets/audio/yct4/yct4-9-baidoc.mp3", vocabAudio: "assets/audio/yct4/yct4-9-tumoi.mp3" },
+    bookStory: { title: "我们的家在哪儿？ (Nhà của chúng ta ở đâu?)", img: "assets/mockexam/yct4-9-ministory.jpg", audio: "assets/audio/yct4/yct4-9-ministory.mp3", words: [["什么样", "shénmeyàng", "Đại từ nghi vấn", "như thế nào, ra sao"], ["那里", "nàli", "Đại từ", "ở đó, nơi đó"], ["广场", "guǎngchǎng", "Danh từ", "quảng trường"], ["墙", "qiáng", "Danh từ", "bức tường"], ["山", "shān", "Danh từ", "núi"], ["最好", "zuì hǎo", "Cụm tính từ", "tốt nhất, ngon nhất"], ["竹子", "zhúzi", "Danh từ", "cây tre, trúc"]] },
+    bookTest: { parts: [{"title": "1. Listening: nghe rồi chọn câu trả lời A, B hoặc C", "audio": "assets/audio/yct4/yct4-9-test.mp3", "opts": "ABC", "start": 1, "items": [{"zh": "A 不到10个小时　　B 12个小时　　C 10个小时"}, {"zh": "A 有一点儿累　　B 有一点儿饿　　C 有一点儿热"}, {"zh": "A 胖了很多　　B 高了很多　　C 瘦了很多"}, {"zh": "A 第二次　　B 第一次　　C 第三次"}], "ans": ["C", "A", "B", "B"]}, {"title": "2. Reading: chọn câu A, B hoặc C hợp với tranh", "opts": "ABC", "start": 5, "items": [{"img": "assets/mockexam/yct4-9-tr5.jpg", "zh": "A 我们都很高兴。", "zh2": "B 你们是什么时候认识的？<br>C 我们是去年八月在中国认识的。"}, {"img": "assets/mockexam/yct4-9-tr6.jpg", "zh": "A 比去年多一些。", "zh2": "B 坐飞机有一点儿累。<br>C 三年级有一百多个学生学汉语。"}, {"img": "assets/mockexam/yct4-9-tr7.jpg", "zh": "A 什么时候吃药？", "zh2": "B 中午要吃药吗？<br>C 医生说，一天吃三次，饭后吃。"}, {"img": "assets/mockexam/yct4-9-tr8.jpg", "zh": "A 你是什么时候去北京的？", "zh2": "B 你说什么？你再说一次。<br>C 我和爸爸妈妈坐飞机去中国。"}], "ans": ["A", "B", "A", "C"]}] },
     mockExamPartLabel: "Bài", mockExam: [
       {"kind": "fill", "section": "read", "part": 1, "prompt": "Bài 1 · Chọn chữ có thanh điệu khác với các chữ còn lại\n(1) 去　次　累　和", "options": ["去", "次", "累", "和"], "answer": "和"},
       {"kind": "fill", "section": "read", "part": 1, "prompt": "Bài 1 · Chọn chữ có thanh điệu khác với các chữ còn lại\n(2) 时　机　年　国", "options": ["时", "机", "年", "国"], "answer": "机"},
