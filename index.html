@@ -341,6 +341,9 @@
   .fp-write, .fp-type { width: 100%; font-size: 19px; line-height: 1.6; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); color: var(--ink); }
   .fp-type { flex: 1; min-width: 0; width: auto; }
   .fp-foot { margin-top: 16px; text-align: center; }
+  .fp-submit { min-width: 200px; font-size: 18px; background: var(--jade); border-color: var(--jade); }
+  .fp-ask { background: var(--gold-soft); border-radius: 20px; padding: 16px; font-size: 16px; }
+  .fp-ask p { margin-bottom: 12px; }
   .fp-end { margin-top: 22px; }
   .fp-yay { text-align: center; font-size: 20px; font-weight: 800; color: var(--jade); margin-bottom: 12px; }
   .fp-nav { display: flex; justify-content: space-between; gap: 12px; }
@@ -24577,7 +24580,7 @@ const LESSONS = [
 
   /* ===== YCT 3-6: "Bài tập tổng hợp" kiểu bài tập nhẹ nhàng (không phải kiểu đề thi) =====
      Dùng chung dữ liệu lesson.mockExam; mỗi q.part = 1 "Bài". Bấm chọn là biết đúng/chưa đúng ngay, sai thì chọn lại.
-     Không tính giờ, không nút Nộp bài. Làm xong hết → tự lưu điểm (tính theo lần chọn ĐẦU TIÊN của mỗi câu). */
+     Không tính giờ. Nút "Nộp bài" có ở cuối mọi Bài: bấm mới lưu điểm (tính theo lần chọn ĐẦU TIÊN của mỗi câu; câu chưa làm tính là chưa đúng). */
   const FP_CHEER = ["Giỏi quá!", "Đúng rồi!", "Tuyệt vời!", "Chính xác!", "很好！", "真棒！"];
   const fpState = { items: [], parts: [], cur: 0, a: [], done: false, startedAt: 0 };
   function fpActive() { return !!state.lesson && lessonMockReplacesRead(state.lesson) && Array.isArray(state.lesson.mockExam) && state.lesson.mockExam.length > 0; }
@@ -24585,7 +24588,7 @@ const LESSONS = [
   function fpSig(items) { return items.length + "|" + items.map((q) => String(q.answer || q.prompt || "").length + String(q.answer || "").slice(0, 2)).join(","); }
   function fpSave() {
     const k = fpKey(); if (!k) return;
-    try { localStorage.setItem(k, JSON.stringify({ sig: fpSig(fpState.items), a: fpState.a, cur: fpState.cur, done: fpState.done, startedAt: fpState.startedAt })); } catch (e) {}
+    try { localStorage.setItem(k, JSON.stringify({ sig: fpSig(fpState.items), a: fpState.a, cur: fpState.cur, done: fpState.done, result: fpState.result, startedAt: fpState.startedAt })); } catch (e) {}
   }
   function fpBox() {
     let b = document.getElementById("mock-friendly");
@@ -24619,16 +24622,16 @@ const LESSONS = [
       const p = fpState.parts.find((x) => x.no === (q.part || 1));
       return q.fixedOrder || p.sameOpts ? (q.options || []).slice() : shuffle(q.options || []);
     });
-    fpState.a = items.map(() => ({})); fpState.cur = 0; fpState.done = false; fpState.startedAt = Date.now();
+    fpState.a = items.map(() => ({})); fpState.cur = 0; fpState.done = false; fpState.result = null; fpState.ask = false; fpState.startedAt = Date.now();
     let d = null; try { d = JSON.parse(localStorage.getItem(fpKey()) || "null"); } catch (e) {}
     if (d && d.sig === fpSig(items) && Array.isArray(d.a) && d.a.length === items.length) {
-      fpState.a = d.a.map((x) => x || {}); fpState.cur = Math.min(Math.max(0, d.cur || 0), fpState.parts.length - 1); fpState.done = !!d.done; fpState.startedAt = d.startedAt || Date.now();
+      fpState.a = d.a.map((x) => x || {}); fpState.cur = Math.min(Math.max(0, d.cur || 0), fpState.parts.length - 1); fpState.done = !!d.done; fpState.result = d.result || null; fpState.startedAt = d.startedAt || Date.now();
     }
     fpRender();
     try { showMyEssayGrades(); } catch (e) {}
   }
   function fpSolved(i) { const q = fpState.items[i]; return q.isExample || (q.kind === "essay" ? !!fpState.a[i].sent : !!fpState.a[i].ok); }
-  function fpPartDone(p) { return p.idx.every(fpSolved); }
+  function fpPartDone(p) { return p.idx.every((i) => fpSolved(i) || (fpState.items[i].kind === "essay" && !!String(fpState.a[i].text || "").trim())); }
   function fpText(q, i) {
     const a = fpState.a[i], t = fpParse(q).text;
     let fill = [];
@@ -24668,35 +24671,40 @@ const LESSONS = [
   }
   function fpRender(scrollTop) {
     const box = fpBox(), S = fpState, p = S.parts[S.cur], doneCount = S.parts.filter(fpPartDone).length;
-    const scored = S.items.filter((q) => q.kind !== "essay" && !q.isExample).length;
-    const first = S.items.filter((q, i) => q.kind !== "essay" && !q.isExample && S.a[i].ok && !S.a[i].miss).length;
-    const hi = S.done ? "Em đã làm xong hết rồi, giỏi quá!" : doneCount ? "Xong " + doneCount + " bài rồi, mình làm tiếp nhé!" : "Mình làm từng bài một nhé. Không tính giờ, chọn sai thì chọn lại!";
+    const res = S.result || fpCount();
+    const hi = S.done ? "Em đã nộp bài rồi, giỏi quá!" : doneCount ? "Xong " + doneCount + " bài rồi, mình làm tiếp nhé!" : "Mình làm từng bài một nhé. Không tính giờ, chọn sai thì chọn lại!";
     let h = '<div class="fp-top"><span class="fp-panda" aria-hidden="true">🐼</span><p class="fp-bubble">' + hi + "</p></div>";
     h += '<div class="fp-steps" role="group" aria-label="Chọn bài">' + S.parts.map((x, k) => '<button type="button" class="fp-step' + (k === S.cur ? " is-cur" : "") + (fpPartDone(x) ? " is-done" : "") + '" data-step="' + k + '"' + (k === S.cur ? ' aria-current="step"' : "") + ">Bài " + x.no + (fpPartDone(x) ? " ⭐" : "") + "</button>").join("") + "</div>";
-    if (S.done) h += '<div class="fp-finish"><p class="fp-big">🎉 Hoàn thành!</p><p>' + (scored ? "Em đúng ngay lần đầu <b>" + first + "/" + scored + "</b> câu. " : "") + (S.items.some((q) => q.kind === "essay") ? "Câu viết cô sẽ chấm sau." : "") + '</p><button type="button" class="fp-btn is-line" data-again="1">Làm lại từ đầu</button></div>';
+    if (S.done) h += '<div class="fp-finish"><p class="fp-big">🎉 Đã nộp bài!</p><p>' + (res.total ? "Em đúng ngay lần đầu <b>" + res.ok + "/" + res.total + "</b> câu. " : "") + (S.items.some((q) => q.kind === "essay") ? "Câu viết cô sẽ chấm sau." : "") + '</p><button type="button" class="fp-btn is-line" data-again="1">Làm lại từ đầu</button></div>';
     h += '<h3 class="fp-title"><span>Bài ' + p.no + "</span> " + escapeHtml(p.ins) + "</h3>";
     if (p.sharedImg) h += '<img class="fp-shared" src="' + escapeHtml(p.sharedImg) + '" alt="Tranh của Bài ' + p.no + '">';
     if (state.lesson.mockExamAudio && p.idx.some((i) => S.items[i].kind === "listen")) h += '<audio controls preload="none" class="fp-audio" src="' + escapeHtml(state.lesson.mockExamAudio) + '"></audio>';
     h += '<div class="fp-grid">' + p.idx.map((i, k) => fpCard(i, k + 1, p)).join("") + "</div>";
-    if (p.idx.some((i) => S.items[i].kind === "essay" && !S.a[i].sent)) h += '<div class="fp-foot"><button type="button" class="fp-btn" data-send="1">Gửi cô chấm 💌</button></div>';
     h += '<div class="fp-end">' + fpEndHtml() + "</div>";
     box.innerHTML = h;
     if (scrollTop) { const t = box.querySelector(".fp-steps"); if (t) t.scrollIntoView({ block: "start", behavior: "smooth" }); }
   }
   function fpEndHtml() {
     const S = fpState, p = S.parts[S.cur], ok = fpPartDone(p);
-    let h = ok && !S.done ? '<p class="fp-yay">⭐ Xong Bài ' + p.no + " rồi!</p>" : "";
+    const all = S.parts.every(fpPartDone);
+    let h = ok && !S.done ? '<p class="fp-yay">' + (all ? "🌟 Em làm xong hết rồi, bấm Nộp bài nhé!" : "⭐ Xong Bài " + p.no + " rồi!") + "</p>" : "";
     h += '<div class="fp-nav">' + (S.cur > 0 ? '<button type="button" class="fp-btn is-line" data-step="' + (S.cur - 1) + '">← Bài ' + S.parts[S.cur - 1].no + "</button>" : "<span></span>");
     let nx = S.cur + 1 < S.parts.length ? S.cur + 1 : -1;
     if (nx < 0 && ok && !S.done) nx = S.parts.findIndex((x) => !fpPartDone(x)); // hết danh sách mà còn bài bỏ dở
     if (nx >= 0) h += '<button type="button" class="fp-btn' + (ok ? "" : " is-line") + '" data-step="' + nx + '">Bài ' + S.parts[nx].no + " →</button>";
-    return h + "</div>";
+    h += "</div>";
+    if (!S.done) {
+      const left = S.parts.filter((x) => !fpPartDone(x));
+      h += '<div class="fp-foot">' + (S.ask && left.length
+        ? '<div class="fp-ask" role="alert"><p>Em còn <b>' + left.map((x) => "Bài " + x.no).join(", ") + '</b> chưa xong. Câu chưa làm sẽ không được tính điểm.</p><button type="button" class="fp-btn" data-step="' + S.parts.indexOf(left[0]) + '">Làm tiếp</button> <button type="button" class="fp-btn is-line" data-submit="yes">Vẫn nộp</button></div>'
+        : '<button type="button" class="fp-btn fp-submit" data-submit="1">Nộp bài</button>') + "</div>";
+    }
+    return h;
   }
   // Vẽ lại đúng 1 câu (không giật trang), rồi cập nhật dải "Bài 1, 2, 3…" và phần cuối.
   function fpAfter(i) {
     const S = fpState, p = S.parts[S.cur], ok = fpSolved(i);
     if (ok && fpPartDone(p)) {
-      if (!S.done && S.parts.every(fpPartDone)) { fpFinish(); return; }
       fpSaveUnits(); fpSave(); fpRender(); return;
     }
     fpSave();
@@ -24710,31 +24718,34 @@ const LESSONS = [
   }
   // Xong từng Bài → ghi tiến độ để cô thấy trong Dashboard dù học sinh chưa làm hết.
   function fpSaveUnits() {
-    if (fpState.done || !state.lesson) return;
+    if (fpState.done || !state.lesson || !fpState.parts.some(fpPartDone)) return;
     const scores = loadScores(), id = state.lesson.id, record = scores[id] || {}, dn = fpState.parts.filter(fpPartDone), es = [];
     dn.forEach((p) => p.idx.forEach((i) => { const q = fpState.items[i]; if (q.kind === "essay") es.push({ num: q.num || "", prompt: q.prompt, text: String(fpState.a[i].text || "").trim() }); }));
     record.mockexam = Object.assign({}, record.mockexam || {}, { progress: { at: new Date().toISOString(), units: dn.map(fpUnitStat), essays: es } });
     scores[id] = record; saveScores(scores); syncScoreToCloud(id, record);
   }
-  function fpFinish() {
+  function fpCount() {
     const S = fpState, sc = S.items.map((q, i) => i).filter((i) => S.items[i].kind !== "essay" && !S.items[i].isExample);
-    const c = sc.filter((i) => !S.a[i].miss).length;
-    S.done = true;
+    return { ok: sc.filter((i) => S.a[i].ok && !S.a[i].miss).length, total: sc.length };
+  }
+  function fpFinish() {
+    const S = fpState, r = fpCount();
+    S.done = true; S.ask = false; S.result = r;
+    S.items.forEach((q, i) => { if (q.kind === "essay" && String(S.a[i].text || "").trim()) S.a[i].sent = true; });
     mockState.answers = S.items.map((q, i) => (q.kind === "essay" ? S.a[i].text || "" : q.answer)); // saveMockScore lấy bài viết từ đây
-    try { saveMockScore(sc.length ? Math.round((c / sc.length) * 100) : 100, Date.now() - S.startedAt); } finally { mockState.answers = []; }
+    try { saveMockScore(r.total ? Math.round((r.ok / r.total) * 100) : 100, Date.now() - S.startedAt); } finally { mockState.answers = []; }
     fpSave(); fpRender(true);
   }
   function fpMiss(i) { const a = fpState.a[i]; a.miss = (a.miss || 0) + 1; }
   elSubpanelMock.addEventListener("click", (e) => {
     const b = e.target.closest("#mock-friendly button"); if (!b || b.disabled) return;
     const S = fpState, d = b.dataset;
-    if (d.step !== undefined) { S.cur = +d.step; fpSave(); fpRender(true); return; }
+    if (d.step !== undefined) { S.cur = +d.step; S.ask = false; fpSaveUnits(); fpSave(); fpRender(true); return; }
     if (d.again) { if (window.confirm("Làm lại tất cả các bài từ đầu nhé?")) { try { localStorage.removeItem(fpKey()); } catch (x) {} buildFriendlyPractice(); } return; }
-    if (d.send) {
-      const ids = S.parts[S.cur].idx.filter((i) => S.items[i].kind === "essay" && !S.a[i].sent);
-      const empty = ids.find((i) => !String(S.a[i].text || "").trim());
-      if (empty !== undefined) { const t = fpBox().querySelector('.fp-card[data-i="' + empty + '"] textarea'); if (t) { t.placeholder = "Em viết câu này rồi gửi cô nhé…"; t.focus(); } return; }
-      ids.forEach((i) => { S.a[i].sent = true; }); fpAfter(ids[ids.length - 1]); fpRender(); return;
+    if (d.submit) {
+      if (S.done) return;
+      if (d.submit !== "yes" && !S.parts.every(fpPartDone)) { S.ask = true; fpBox().querySelector(".fp-end").innerHTML = fpEndHtml(); return; }
+      fpFinish(); return;
     }
     const card = b.closest(".fp-card"); if (!card) return;
     const i = +card.dataset.i, q = S.items[i], a = S.a[i];
