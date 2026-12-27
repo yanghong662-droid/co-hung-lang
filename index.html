@@ -16416,9 +16416,9 @@ const LESSONS = [
     // trình HSK 3.0 (kể cả bài Ôn tập tổng hợp gộp từ HSK, vì hàm
     // buildReviewLesson() gán lesson.program = "hsk3" cho nhóm này).
     btnSubtabVideo.classList.toggle("hidden", lesson.program === "hsk3" || lesson.program === "hsk2");
-    // Dạng 5 "Nghe đọc" hiện cho YCT 1-2 và HSK 3.0; YCT 3-6 thay bằng "Bài tập tổng hợp" (đặt đúng chỗ của "Nghe đọc", trước "Test").
+    // Dạng 5 "Nghe đọc" chỉ hiện cho YCT 1-2; HSK 3.0 đã bỏ hẳn; YCT 3-6 thay bằng "Bài tập tổng hợp" (đặt đúng chỗ của "Nghe đọc", trước "Test").
     const mockForRead = lessonMockReplacesRead(lesson);
-    btnSubtabReadlisten.classList.toggle("hidden", mockForRead);
+    btnSubtabReadlisten.classList.toggle("hidden", lessonHidesRead(lesson));
     btnSubtabMock.lastChild.textContent = (mockForRead ? "⑤" : "⑦") + " Bài tập tổng hợp";
     btnSubtabMock.parentNode.insertBefore(btnSubtabMock, mockForRead ? btnSubtabBooktest : null);
     // YCT 2: bỏ dạng "Nghe hiểu", thay bằng "Test" (bài Test cuối bài trong sách) đặt sau "Nghe đọc".
@@ -26074,6 +26074,8 @@ const LESSONS = [
   function lessonHidesListen(lesson) { return !!lesson && (/^yct[23]-\d+$/.test(lesson.id || "") || !!lesson.bookTest); }
   // YCT 3-6: bỏ "Nghe đọc", thay bằng "Bài tập tổng hợp" (lesson.mockExam). Bài ôn tập gộp (id "review-…") giữ như cũ.
   function lessonMockReplacesRead(lesson) { return !!lesson && lesson.program === "yct" && /^YCT [3-6]$/.test(lesson.level || "") && !/^review-/.test(lesson.id || ""); }
+  // Bài không có dạng "Nghe đọc": YCT 3-6 và toàn bộ HSK 3.0 (dùng chung cho enterLesson và % hoàn thành / Dashboard).
+  function lessonHidesRead(lesson) { return !!lesson && (lesson.program === "hsk3" || lessonMockReplacesRead(lesson)); }
   function lessonApplicableParts(lesson) {
     if (lesson && lesson.isTest) return ["mockexam"]; // Test học phần chỉ có 1 phần làm bài
     var parts = [];
@@ -26086,7 +26088,7 @@ const LESSONS = [
       });
       if (vids.length > 0) parts.push("video");
     }
-    if (sentCount >= 2 && !lessonMockReplacesRead(lesson)) parts.push("readlisten"); // Nghe đọc: YCT 1-2 và HSK 3.0
+    if (sentCount >= 2 && !lessonHidesRead(lesson)) parts.push("readlisten"); // Nghe đọc: chỉ YCT 1-2
     if (lesson && (lesson.program !== "yct" || lessonMockReplacesRead(lesson)) && Array.isArray(lesson.mockExam) && lesson.mockExam.length > 0) parts.push("mockexam");
     if (lesson && lesson.wordBank) parts.push("wordbank");
     if (lesson && lesson.bookTest) parts.push("booktest");
