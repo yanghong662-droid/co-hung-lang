@@ -294,6 +294,63 @@
   .tab-underline { position: absolute; bottom: -1px; height: 3px; border-radius: 999px; background: var(--jade); transition: transform 0.35s cubic-bezier(.4,.1,.2,1), width 0.35s cubic-bezier(.4,.1,.2,1); }
 
   /* ---------- Luyện tập: Dạng 1 - Điền từ (trắc nghiệm) ---------- */
+  /* ---- YCT: Bài tập tổng hợp kiểu bài tập nhẹ nhàng (#mock-friendly) ---- */
+  #subpanel-mock.is-friendly > :not(#mock-friendly):not(#mock-grade-box) { display: none !important; }
+  #subpanel-mock:not(.is-friendly) > #mock-friendly { display: none; }
+  #mock-friendly { color: var(--ink); }
+  #mock-friendly button { font-family: inherit; cursor: pointer; }
+  #mock-friendly button:disabled { cursor: default; }
+  #mock-friendly button:focus-visible, #mock-friendly textarea:focus-visible, #mock-friendly input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .fp-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .fp-panda { font-size: 42px; line-height: 1; }
+  .fp-bubble { background: var(--gold-soft); border-radius: 18px 18px 18px 4px; padding: 10px 16px; font-weight: 600; font-size: 16px; }
+  .fp-steps { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; scroll-margin-top: 90px; }
+  .fp-step { min-height: 44px; padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 15px; background: var(--surface); color: var(--ink-soft); border: 2px solid var(--border); }
+  .fp-step.is-done { background: var(--gold-soft); border-color: var(--gold-soft); color: var(--ink); }
+  .fp-step.is-cur { border-color: var(--accent); color: var(--accent-strong); }
+  .fp-title { font-size: 19px; font-weight: 800; line-height: 1.45; margin-bottom: 14px; color: var(--ink); }
+  .fp-title span { color: var(--accent-strong); margin-right: 6px; }
+  .fp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+  .fp-card { background: var(--surface); border-radius: 20px; padding: 16px; border: 2px solid transparent; box-shadow: 0 1px 6px hsl(var(--shadow) / 0.10); display: flex; flex-direction: column; gap: 12px; }
+  .fp-card.is-ok { background: var(--jade-soft); }
+  .fp-q { display: flex; align-items: flex-start; gap: 10px; }
+  .fp-n { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; background: var(--blue-soft); color: var(--blue-strong); }
+  .fp-card.is-ok .fp-n { background: var(--jade); color: var(--surface); }
+  .fp-text { flex: 1; font-size: 20px; line-height: 1.6; }
+  .fp-blank { display: inline-block; min-width: 46px; border-bottom: 3px solid var(--accent); height: 1.1em; vertical-align: baseline; margin: 0 3px; }
+  .fp-fill { color: var(--jade); border-bottom: 3px solid var(--jade); margin: 0 3px; }
+  .fp-img { display: block; max-width: 100%; max-height: 190px; margin: 0 auto; border-radius: 14px; background: #fff; }
+  .fp-shared { display: block; max-width: min(100%, 760px); max-height: 340px; margin: 0 auto 16px; border-radius: 18px; background: #fff; }
+  .fp-audio { width: 100%; margin-bottom: 14px; }
+  .fp-passage { white-space: pre-line; font-size: 18px; line-height: 1.7; }
+  .fp-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+  .fp-opt, .fp-chip { min-height: 46px; padding: 8px 16px; border-radius: 14px; font-size: 18px; font-weight: 600; background: var(--blue-soft); color: var(--ink); border: 2px solid transparent; text-align: left; transition: background .15s, transform .1s; }
+  .fp-opt.is-short { min-width: 56px; text-align: center; }
+  .fp-opt:hover:not(:disabled), .fp-chip:hover:not(:disabled) { border-color: var(--blue); }
+  .fp-opt:active:not(:disabled), .fp-chip:active:not(:disabled) { transform: scale(.97); }
+  .fp-opt.is-right { background: var(--jade); color: var(--surface); }
+  .fp-opt.is-rest { opacity: .45; background: transparent; }
+  .fp-opt.is-tried { background: transparent; border: 2px dashed var(--border); color: var(--ink-faint); text-decoration: line-through; }
+  .fp-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 62px; padding: 8px; border-radius: 14px; border: 2px dashed var(--border); }
+  .fp-card.is-ok .fp-strip { border-color: transparent; padding: 0; min-height: 0; }
+  .fp-chip.is-in { background: var(--gold-soft); }
+  .fp-hint { font-size: 15px; color: var(--ink-soft); padding-left: 6px; }
+  .fp-note { font-size: 15px; font-weight: 600; color: var(--accent-strong); }
+  .fp-note.is-ok { color: var(--jade); }
+  .fp-link { background: none; border: 0; color: var(--blue-strong); text-decoration: underline; font-weight: 700; padding: 4px; }
+  .fp-write, .fp-type { width: 100%; font-size: 19px; line-height: 1.6; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); color: var(--ink); }
+  .fp-type { flex: 1; min-width: 0; width: auto; }
+  .fp-foot { margin-top: 16px; text-align: center; }
+  .fp-end { margin-top: 22px; }
+  .fp-yay { text-align: center; font-size: 20px; font-weight: 800; color: var(--jade); margin-bottom: 12px; }
+  .fp-nav { display: flex; justify-content: space-between; gap: 12px; }
+  .fp-btn { min-height: 48px; padding: 10px 22px; border-radius: 999px; font-size: 16px; font-weight: 700; background: var(--accent-strong); color: var(--surface); border: 2px solid var(--accent-strong); }
+  .fp-btn.is-line { background: transparent; color: var(--ink-soft); border-color: var(--border); }
+  .fp-btn.is-small { min-height: 46px; padding: 6px 18px; }
+  .fp-finish { background: var(--gold-soft); border-radius: 24px; padding: 22px; text-align: center; margin-bottom: 22px; font-size: 17px; }
+  .fp-big { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .fp-finish .fp-btn { margin-top: 14px; }
+  @media (prefers-reduced-motion: reduce) { .fp-opt, .fp-chip { transition: none; } }
   .quiz-opt-picked { border-color: var(--jade) !important; background: var(--jade-soft) !important; }
   .mock-nav-btn { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink-soft); font-size: 12px; font-weight: 700; display: grid; place-items: center; cursor: pointer; transition: background .15s ease, border-color .15s ease, color .15s ease; }
   .mock-nav-btn:hover { border-color: var(--jade); }
@@ -6558,9 +6615,9 @@ const LESSONS = [
       {"kind": "read", "section": "read", "part": 5, "prompt": "Bài 5 · Đọc hội thoại, chọn tranh đúng\n(1) A：你最爱吃什么？\nB：我最爱吃饺子。", "options": ["A", "B"], "answer": "A", "fixedOrder": true, "image": "assets/mockexam/yct3-hd5-5a.jpg"},
       {"kind": "read", "section": "read", "part": 5, "prompt": "Bài 5 · Đọc hội thoại, chọn tranh đúng\n(2) A：再吃几个。\nB：不吃了，太饱了！", "options": ["A", "B"], "answer": "B", "fixedOrder": true, "image": "assets/mockexam/yct3-hd5-5b.jpg"},
       {"kind": "read", "section": "read", "part": 5, "prompt": "Bài 5 · Đọc hội thoại, chọn tranh đúng\n(3) A：我想吃苹果。\nB：好，给你。", "options": ["A", "B"], "answer": "A", "fixedOrder": true, "image": "assets/mockexam/yct3-hd5-5c.jpg"},
-      {"kind": "essay", "section": "read", "part": 6, "short": true, "placeholder": "Gõ câu của em vào đây…", "prompt": "Bài 6 · Nhìn tranh, dùng “最” viết câu (cô chấm). Ví dụ: 我最喜欢踢足球。\n(1) 吃面条儿", "sample": "我最喜欢吃面条儿。", "image": "assets/mockexam/yct3-hd5-6a.jpg"},
-      {"kind": "essay", "section": "read", "part": 6, "short": true, "placeholder": "Gõ câu của em vào đây…", "prompt": "Bài 6 · Nhìn tranh, dùng “最” viết câu (cô chấm). Ví dụ: 我最喜欢踢足球。\n(2) 喝牛奶", "sample": "我最喜欢喝牛奶。", "image": "assets/mockexam/yct3-hd5-6b.jpg"},
-      {"kind": "essay", "section": "read", "part": 6, "short": true, "placeholder": "Gõ câu của em vào đây…", "prompt": "Bài 6 · Nhìn tranh, dùng “最” viết câu (cô chấm). Ví dụ: 我最喜欢踢足球。\n(3) 唱歌", "sample": "我最喜欢唱歌。", "image": "assets/mockexam/yct3-hd5-6c.jpg"},
+      {"kind": "essay", "num": 20, "section": "read", "part": 6, "short": true, "placeholder": "Gõ câu của em vào đây…", "prompt": "Bài 6 · Nhìn tranh, dùng “最” viết câu (cô chấm). Ví dụ: 我最喜欢踢足球。\n(1) 吃面条儿", "sample": "我最喜欢吃面条儿。", "image": "assets/mockexam/yct3-hd5-6a.jpg"},
+      {"kind": "essay", "num": 21, "section": "read", "part": 6, "short": true, "placeholder": "Gõ câu của em vào đây…", "prompt": "Bài 6 · Nhìn tranh, dùng “最” viết câu (cô chấm). Ví dụ: 我最喜欢踢足球。\n(2) 喝牛奶", "sample": "我最喜欢喝牛奶。", "image": "assets/mockexam/yct3-hd5-6b.jpg"},
+      {"kind": "essay", "num": 22, "section": "read", "part": 6, "short": true, "placeholder": "Gõ câu của em vào đây…", "prompt": "Bài 6 · Nhìn tranh, dùng “最” viết câu (cô chấm). Ví dụ: 我最喜欢踢足球。\n(3) 唱歌", "sample": "我最喜欢唱歌。", "image": "assets/mockexam/yct3-hd5-6c.jpg"},
     ],
     vocabulary: [
       { hanzi: "饿", pinyin: "è", meaning: "Đói", wordType: "Tính từ", example: { hanzi: "奶奶，我饿了。", pinyin: "Nǎinai, wǒ è le.", meaning: "Bà ơi, cháu đói rồi." } },
@@ -24518,9 +24575,195 @@ const LESSONS = [
   window.addEventListener("pagehide", saveMockProgress);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveMockProgress(); });
 
+  /* ===== YCT 3-6: "Bài tập tổng hợp" kiểu bài tập nhẹ nhàng (không phải kiểu đề thi) =====
+     Dùng chung dữ liệu lesson.mockExam; mỗi q.part = 1 "Bài". Bấm chọn là biết đúng/chưa đúng ngay, sai thì chọn lại.
+     Không tính giờ, không nút Nộp bài. Làm xong hết → tự lưu điểm (tính theo lần chọn ĐẦU TIÊN của mỗi câu). */
+  const FP_CHEER = ["Giỏi quá!", "Đúng rồi!", "Tuyệt vời!", "Chính xác!", "很好！", "真棒！"];
+  const fpState = { items: [], parts: [], cur: 0, a: [], done: false, startedAt: 0 };
+  function fpActive() { return !!state.lesson && lessonMockReplacesRead(state.lesson) && Array.isArray(state.lesson.mockExam) && state.lesson.mockExam.length > 0; }
+  function fpKey() { const k = mockProgressKey(); return k ? k + "__bt" : null; }
+  function fpSig(items) { return items.length + "|" + items.map((q) => String(q.answer || q.prompt || "").length + String(q.answer || "").slice(0, 2)).join(","); }
+  function fpSave() {
+    const k = fpKey(); if (!k) return;
+    try { localStorage.setItem(k, JSON.stringify({ sig: fpSig(fpState.items), a: fpState.a, cur: fpState.cur, done: fpState.done, startedAt: fpState.startedAt })); } catch (e) {}
+  }
+  function fpBox() {
+    let b = document.getElementById("mock-friendly");
+    if (!b) { b = document.createElement("div"); b.id = "mock-friendly"; elSubpanelMock.appendChild(b); }
+    return b;
+  }
+  // Tách "Bài 2 · Yêu cầu\n(3) nội dung" thành yêu cầu + nội dung.
+  function fpParse(q) {
+    const m = String(q.prompt || "").match(/^Bài \d+ · ([^\n]*)\n\(\d+\) ?([\s\S]*)$/);
+    return m ? { ins: m[1], text: m[2] } : { ins: "", text: String(q.prompt || "") };
+  }
+  function buildFriendlyPractice() {
+    const items = state.lesson.mockExam;
+    mockState.answers = []; // khung kiểu đề thi không dùng ở đây → không tự lưu nhầm
+    fpState.items = items; fpState.parts = [];
+    items.forEach((q, i) => {
+      const no = q.part || 1; let p = fpState.parts.find((x) => x.no === no);
+      if (!p) { p = { no: no, idx: [], ins: fpParse(q).ins }; fpState.parts.push(p); }
+      p.idx.push(i);
+    });
+    fpState.parts.sort((x, y) => x.no - y.no);
+    // Thứ tự lựa chọn: giữ nguyên nếu fixedOrder hoặc cả Bài dùng chung 1 bộ từ; còn lại trộn.
+    fpState.parts.forEach((p) => {
+      const sets = p.idx.map((i) => (items[i].options || []).join("|"));
+      p.sameOpts = p.idx.length > 1 && sets.every((s) => s && s === sets[0]);
+      const im = items[p.idx[0]].image;
+      p.sharedImg = im && p.idx.length > 1 && p.idx.every((i) => items[i].image === im) ? im : "";
+    });
+    fpState.opts = items.map((q) => {
+      if (q.kind === "order") { const o = (q.chunks || []).map((_, k) => k); let s = shuffle(o); for (let t = 0; t < 6 && o.length > 1 && s.every((x, k) => x === k); t++) s = shuffle(o); return s; }
+      const p = fpState.parts.find((x) => x.no === (q.part || 1));
+      return q.fixedOrder || p.sameOpts ? (q.options || []).slice() : shuffle(q.options || []);
+    });
+    fpState.a = items.map(() => ({})); fpState.cur = 0; fpState.done = false; fpState.startedAt = Date.now();
+    let d = null; try { d = JSON.parse(localStorage.getItem(fpKey()) || "null"); } catch (e) {}
+    if (d && d.sig === fpSig(items) && Array.isArray(d.a) && d.a.length === items.length) {
+      fpState.a = d.a.map((x) => x || {}); fpState.cur = Math.min(Math.max(0, d.cur || 0), fpState.parts.length - 1); fpState.done = !!d.done; fpState.startedAt = d.startedAt || Date.now();
+    }
+    fpRender();
+    try { showMyEssayGrades(); } catch (e) {}
+  }
+  function fpSolved(i) { const q = fpState.items[i]; return q.isExample || (q.kind === "essay" ? !!fpState.a[i].sent : !!fpState.a[i].ok); }
+  function fpPartDone(p) { return p.idx.every(fpSolved); }
+  function fpText(q, i) {
+    const a = fpState.a[i], t = fpParse(q).text;
+    let fill = [];
+    if ((a.ok || q.isExample) && !/^\d\. /.test(q.answer || "")) {
+      const n = (t.match(/_{2,}/g) || []).length;
+      fill = q.kind === "order" ? (n === 1 ? [String(q.answer).replace(/[。？！]+$/, "")] : n === (q.chunks || []).length ? q.chunks : []) : n === 1 ? [q.answer] : (String(q.answer).split(" … ").length === n ? String(q.answer).split(" … ") : []);
+    }
+    let k = 0;
+    return escapeHtml(t).replace(/_{2,}/g, () => { const w = fill[k++]; return w ? '<b class="fp-fill">' + escapeHtml(w) + "</b>" : '<span class="fp-blank"></span>'; }).replace(/\n/g, "<br>");
+  }
+  function fpCard(i, n, p) {
+    const q = fpState.items[i], a = fpState.a[i], ok = fpSolved(i);
+    let h = '<div class="fp-card' + (ok ? " is-ok" : "") + '" data-i="' + i + '">';
+    h += '<div class="fp-q"><span class="fp-n">' + (ok ? "★" : n) + '</span><div class="fp-text font-hanzi">' + fpText(q, i) + "</div>" +
+      (q.audioText || q.audioSrc ? '<button type="button" class="fp-say" aria-label="Nghe">🔊</button>' : "") + "</div>";
+    if (q.image && !p.sharedImg) h += '<img class="fp-img" src="' + escapeHtml(q.image) + '" alt="Tranh của câu ' + n + '">';
+    if (q.passage) h += '<div class="fp-passage font-hanzi">' + escapeHtml(q.passage) + "</div>";
+    if (q.kind === "essay") {
+      h += '<textarea class="fp-write font-hanzi" rows="2" placeholder="' + escapeHtml(q.placeholder || "Gõ câu của em vào đây…") + '"' + (ok ? " disabled" : "") + ">" + escapeHtml(a.text || "") + "</textarea>";
+      if (ok) h += '<p class="fp-note is-ok">Đã gửi cô rồi, em chờ cô chấm nhé! 💌</p>';
+    } else if (q.kind === "order") {
+      const w = ok ? q.chunks.map((_, k) => k) : a.work || [];
+      h += '<div class="fp-strip">' + (w.length ? w.map((k, pos) => '<button type="button" class="fp-chip is-in font-hanzi" data-out="' + pos + '"' + (ok ? " disabled" : "") + ">" + escapeHtml(q.chunks[k]) + "</button>").join("") : '<span class="fp-hint">Chạm các từ bên dưới theo thứ tự</span>') + "</div>";
+      if (!ok) h += '<div class="fp-opts">' + fpState.opts[i].filter((k) => w.indexOf(k) < 0).map((k) => '<button type="button" class="fp-chip font-hanzi" data-in="' + k + '">' + escapeHtml(q.chunks[k]) + "</button>").join("") + "</div>";
+    } else if (q.kind === "type") {
+      h += '<div class="fp-opts"><input class="fp-type font-hanzi" value="' + escapeHtml(ok ? q.answer : "") + '" placeholder="Gõ chữ Hán…"' + (ok ? " disabled" : "") + ">" + (ok ? "" : '<button type="button" class="fp-btn is-small" data-check="1">Xong</button>') + "</div>";
+    } else {
+      const tried = a.tried || [];
+      h += '<div class="fp-opts">' + fpState.opts[i].map((o) => { const c = ok ? (o === q.answer ? " is-right" : " is-rest") : tried.indexOf(o) >= 0 ? " is-tried" : "";
+        return '<button type="button" class="fp-opt font-hanzi' + (o.length <= 2 ? " is-short" : "") + c + '" data-o="' + escapeHtml(o) + '"' + (ok || c ? " disabled" : "") + ">" + escapeHtml(o) + "</button>"; }).join("") + "</div>";
+    }
+    if (q.kind !== "essay" && !q.isExample) {
+      if (ok) h += '<p class="fp-note is-ok">' + FP_CHEER[i % FP_CHEER.length] + "</p>";
+      else if (a.miss) h += '<p class="fp-note">Chưa đúng rồi, em thử lại nhé!' + (a.miss >= 2 && (q.kind === "order" || q.kind === "type") ? ' <button type="button" class="fp-link" data-hint="1">Xem gợi ý</button>' : "") + (a.hint ? ' <b class="font-hanzi">' + escapeHtml(q.answer) + "</b>" : "") + "</p>";
+    }
+    return h + "</div>";
+  }
+  function fpRender(scrollTop) {
+    const box = fpBox(), S = fpState, p = S.parts[S.cur], doneCount = S.parts.filter(fpPartDone).length;
+    const scored = S.items.filter((q) => q.kind !== "essay" && !q.isExample).length;
+    const first = S.items.filter((q, i) => q.kind !== "essay" && !q.isExample && S.a[i].ok && !S.a[i].miss).length;
+    const hi = S.done ? "Em đã làm xong hết rồi, giỏi quá!" : doneCount ? "Xong " + doneCount + " bài rồi, mình làm tiếp nhé!" : "Mình làm từng bài một nhé. Không tính giờ, chọn sai thì chọn lại!";
+    let h = '<div class="fp-top"><span class="fp-panda" aria-hidden="true">🐼</span><p class="fp-bubble">' + hi + "</p></div>";
+    h += '<div class="fp-steps" role="group" aria-label="Chọn bài">' + S.parts.map((x, k) => '<button type="button" class="fp-step' + (k === S.cur ? " is-cur" : "") + (fpPartDone(x) ? " is-done" : "") + '" data-step="' + k + '"' + (k === S.cur ? ' aria-current="step"' : "") + ">Bài " + x.no + (fpPartDone(x) ? " ⭐" : "") + "</button>").join("") + "</div>";
+    if (S.done) h += '<div class="fp-finish"><p class="fp-big">🎉 Hoàn thành!</p><p>' + (scored ? "Em đúng ngay lần đầu <b>" + first + "/" + scored + "</b> câu. " : "") + (S.items.some((q) => q.kind === "essay") ? "Câu viết cô sẽ chấm sau." : "") + '</p><button type="button" class="fp-btn is-line" data-again="1">Làm lại từ đầu</button></div>';
+    h += '<h3 class="fp-title"><span>Bài ' + p.no + "</span> " + escapeHtml(p.ins) + "</h3>";
+    if (p.sharedImg) h += '<img class="fp-shared" src="' + escapeHtml(p.sharedImg) + '" alt="Tranh của Bài ' + p.no + '">';
+    if (state.lesson.mockExamAudio && p.idx.some((i) => S.items[i].kind === "listen")) h += '<audio controls preload="none" class="fp-audio" src="' + escapeHtml(state.lesson.mockExamAudio) + '"></audio>';
+    h += '<div class="fp-grid">' + p.idx.map((i, k) => fpCard(i, k + 1, p)).join("") + "</div>";
+    if (p.idx.some((i) => S.items[i].kind === "essay" && !S.a[i].sent)) h += '<div class="fp-foot"><button type="button" class="fp-btn" data-send="1">Gửi cô chấm 💌</button></div>';
+    h += '<div class="fp-end">' + fpEndHtml() + "</div>";
+    box.innerHTML = h;
+    if (scrollTop) { const t = box.querySelector(".fp-steps"); if (t) t.scrollIntoView({ block: "start", behavior: "smooth" }); }
+  }
+  function fpEndHtml() {
+    const S = fpState, p = S.parts[S.cur], ok = fpPartDone(p);
+    let h = ok && !S.done ? '<p class="fp-yay">⭐ Xong Bài ' + p.no + " rồi!</p>" : "";
+    h += '<div class="fp-nav">' + (S.cur > 0 ? '<button type="button" class="fp-btn is-line" data-step="' + (S.cur - 1) + '">← Bài ' + S.parts[S.cur - 1].no + "</button>" : "<span></span>");
+    let nx = S.cur + 1 < S.parts.length ? S.cur + 1 : -1;
+    if (nx < 0 && ok && !S.done) nx = S.parts.findIndex((x) => !fpPartDone(x)); // hết danh sách mà còn bài bỏ dở
+    if (nx >= 0) h += '<button type="button" class="fp-btn' + (ok ? "" : " is-line") + '" data-step="' + nx + '">Bài ' + S.parts[nx].no + " →</button>";
+    return h + "</div>";
+  }
+  // Vẽ lại đúng 1 câu (không giật trang), rồi cập nhật dải "Bài 1, 2, 3…" và phần cuối.
+  function fpAfter(i) {
+    const S = fpState, p = S.parts[S.cur], ok = fpSolved(i);
+    if (ok && fpPartDone(p)) {
+      if (!S.done && S.parts.every(fpPartDone)) { fpFinish(); return; }
+      fpSaveUnits(); fpSave(); fpRender(); return;
+    }
+    fpSave();
+    const old = fpBox().querySelector('.fp-card[data-i="' + i + '"]'), tmp = document.createElement("div");
+    tmp.innerHTML = fpCard(i, p.idx.indexOf(i) + 1, p);
+    if (old) old.replaceWith(tmp.firstChild);
+  }
+  function fpUnitStat(p) {
+    const sc = p.idx.filter((i) => fpState.items[i].kind !== "essay" && !fpState.items[i].isExample), c = sc.filter((i) => fpState.a[i].ok && !fpState.a[i].miss).length;
+    return { unit: "bai#" + p.no, label: "Bài " + p.no, correct: c, total: sc.length, score: sc.length ? Math.round((c / sc.length) * 100) : null, essays: p.idx.filter((i) => fpState.items[i].kind === "essay").length };
+  }
+  // Xong từng Bài → ghi tiến độ để cô thấy trong Dashboard dù học sinh chưa làm hết.
+  function fpSaveUnits() {
+    if (fpState.done || !state.lesson) return;
+    const scores = loadScores(), id = state.lesson.id, record = scores[id] || {}, dn = fpState.parts.filter(fpPartDone), es = [];
+    dn.forEach((p) => p.idx.forEach((i) => { const q = fpState.items[i]; if (q.kind === "essay") es.push({ num: q.num || "", prompt: q.prompt, text: String(fpState.a[i].text || "").trim() }); }));
+    record.mockexam = Object.assign({}, record.mockexam || {}, { progress: { at: new Date().toISOString(), units: dn.map(fpUnitStat), essays: es } });
+    scores[id] = record; saveScores(scores); syncScoreToCloud(id, record);
+  }
+  function fpFinish() {
+    const S = fpState, sc = S.items.map((q, i) => i).filter((i) => S.items[i].kind !== "essay" && !S.items[i].isExample);
+    const c = sc.filter((i) => !S.a[i].miss).length;
+    S.done = true;
+    mockState.answers = S.items.map((q, i) => (q.kind === "essay" ? S.a[i].text || "" : q.answer)); // saveMockScore lấy bài viết từ đây
+    try { saveMockScore(sc.length ? Math.round((c / sc.length) * 100) : 100, Date.now() - S.startedAt); } finally { mockState.answers = []; }
+    fpSave(); fpRender(true);
+  }
+  function fpMiss(i) { const a = fpState.a[i]; a.miss = (a.miss || 0) + 1; }
+  elSubpanelMock.addEventListener("click", (e) => {
+    const b = e.target.closest("#mock-friendly button"); if (!b || b.disabled) return;
+    const S = fpState, d = b.dataset;
+    if (d.step !== undefined) { S.cur = +d.step; fpSave(); fpRender(true); return; }
+    if (d.again) { if (window.confirm("Làm lại tất cả các bài từ đầu nhé?")) { try { localStorage.removeItem(fpKey()); } catch (x) {} buildFriendlyPractice(); } return; }
+    if (d.send) {
+      const ids = S.parts[S.cur].idx.filter((i) => S.items[i].kind === "essay" && !S.a[i].sent);
+      const empty = ids.find((i) => !String(S.a[i].text || "").trim());
+      if (empty !== undefined) { const t = fpBox().querySelector('.fp-card[data-i="' + empty + '"] textarea'); if (t) { t.placeholder = "Em viết câu này rồi gửi cô nhé…"; t.focus(); } return; }
+      ids.forEach((i) => { S.a[i].sent = true; }); fpAfter(ids[ids.length - 1]); fpRender(); return;
+    }
+    const card = b.closest(".fp-card"); if (!card) return;
+    const i = +card.dataset.i, q = S.items[i], a = S.a[i];
+    if (b.classList.contains("fp-say")) { if (q.audioSrc) new Audio(q.audioSrc).play(); else speak(q.audioText); return; }
+    if (d.hint) { a.hint = true; fpAfter(i); return; }
+    if (d.o !== undefined) { if (d.o === q.answer) a.ok = true; else { fpMiss(i); a.tried = (a.tried || []).concat(d.o); } }
+    else if (d.out !== undefined) { a.work.splice(+d.out, 1); }
+    else if (d.in !== undefined) {
+      a.work = (a.work || []).concat(+d.in);
+      if (a.work.length === q.chunks.length) {
+        const cut = (s) => s.replace(/[。？！]+$/, "");
+        if (cut(a.work.map((k) => q.chunks[k]).join("")) === cut(q.answer)) a.ok = true; else { fpMiss(i); a.work = []; }
+      }
+    } else if (d.check) {
+      const v = card.querySelector(".fp-type").value.replace(/[\s。，,.]/g, ""); if (!v) return;
+      if (v === String(q.answer).replace(/[\s。，,.]/g, "")) a.ok = true; else fpMiss(i);
+    } else return;
+    fpAfter(i);
+  });
+  elSubpanelMock.addEventListener("input", (e) => {
+    const t = e.target.closest("#mock-friendly .fp-write"); if (!t) return;
+    fpState.a[+t.closest(".fp-card").dataset.i].text = t.value; fpSave();
+  });
+
   function buildMockExam() {
     if (mockAudioEl) { mockAudioEl.pause(); mockAudioEl.currentTime = 0; mockAudioEl = null; }
     if (elMockAudioToolbar) { elMockAudioToolbar.pause(); elMockAudioToolbar.removeAttribute("src"); elMockAudioToolbar.controls = false; elMockAudioToolbar.classList.add("hidden"); }
+    elSubpanelMock.classList.toggle("is-friendly", fpActive());
+    if (fpActive()) { stopMockTimer(); buildFriendlyPractice(); return; }
     const items = (state.lesson && state.lesson.mockExam) || [];
     const scoredTotal = items.filter((q) => !q.isExample).length;
     mockState.index = 0;
@@ -25148,9 +25391,9 @@ const LESSONS = [
     const record = scores[lessonId] || {};
     const prevMock = record.mockexam;
     record.mockexam = {
-      bestScore: prevMock ? Math.max(prevMock.bestScore, score100) : score100,
+      bestScore: prevMock && isFinite(prevMock.bestScore) && prevMock.bestScore !== null ? Math.max(prevMock.bestScore, score100) : score100, // bản ghi chỉ có "progress" thì chưa có bestScore
       lastScore: score100,
-      attempts: prevMock ? prevMock.attempts + 1 : 1,
+      attempts: ((prevMock && prevMock.attempts) || 0) + 1,
       lastAttemptAt: new Date().toISOString(),
       lastDurationMs: durationMs,
       progress: null, // đã nộp hết bài → xoá phần "đang làm" (nộp từng phần)
