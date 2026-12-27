@@ -819,8 +819,7 @@
             <i class="fa-solid fa-spell-check"></i>⑥ Chọn từ điền trống
           </button>
           <button type="button" id="btn-subtab-mock" class="subtab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-1.5">
-            <i class="fa-solid fa-file-signature"></i>⑦ Bài tập tổng hợp
-          </button>
+            <i class="fa-solid fa-file-signature"></i>⑦ Bài tập tổng hợp</button>
         </div>
 
         <!-- ---- Dạng 1: ĐIỀN TỪ VÀO CHỖ TRỐNG (chấm điểm theo thang 100) ---- -->
@@ -1135,7 +1134,7 @@
         <div id="subpanel-mock" class="hidden space-y-5">
         <p class="text-xs mb-1" style="color:var(--ink-faint);"><i class="fa-solid fa-circle-info mr-1"></i>Bài tập tổng hợp do giáo viên tự soạn cho bài này, kết hợp nhiều dạng câu hỏi (Nghe/Đọc/Điền từ). Trả lời hết rồi bấm "Nộp bài" để chấm điểm.</p>
         <div id="mock-empty" class="hidden rounded-2xl border p-8 text-center text-sm" style="border-color:var(--border); background:var(--surface-alt); color:var(--ink-faint);">
-          <i class="fa-solid fa-file-signature text-2xl mb-2 block"></i>Bài này chưa có Bài tập tổng hợp. Cô vào Dashboard Giáo viên để soạn đề.
+          <i class="fa-solid fa-file-signature text-2xl mb-2 block"></i>Bài tập tổng hợp của bài này đang được biên soạn.
         </div>
         <div id="mock-active">
           <div class="mock-layout" style="display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap;">
@@ -15727,15 +15726,18 @@ const LESSONS = [
     // trình HSK 3.0 (kể cả bài Ôn tập tổng hợp gộp từ HSK, vì hàm
     // buildReviewLesson() gán lesson.program = "hsk3" cho nhóm này).
     btnSubtabVideo.classList.toggle("hidden", lesson.program === "hsk3" || lesson.program === "hsk2");
-    // Dạng 5 "Nghe đọc" hiện cho mọi chương trình (YCT và HSK 3.0).
-    btnSubtabReadlisten.classList.remove("hidden");
+    // Dạng 5 "Nghe đọc" hiện cho YCT 1-2 và HSK 3.0; YCT 3-6 thay bằng "Bài tập tổng hợp" (đặt đúng chỗ của "Nghe đọc", trước "Test").
+    const mockForRead = lessonMockReplacesRead(lesson);
+    btnSubtabReadlisten.classList.toggle("hidden", mockForRead);
+    btnSubtabMock.lastChild.textContent = (mockForRead ? "⑤" : "⑦") + " Bài tập tổng hợp";
+    btnSubtabMock.parentNode.insertBefore(btnSubtabMock, mockForRead ? btnSubtabBooktest : null);
     // YCT 2: bỏ dạng "Nghe hiểu", thay bằng "Test" (bài Test cuối bài trong sách) đặt sau "Nghe đọc".
     btnSubtabListenq.classList.toggle("hidden", lessonHidesListen(lesson));
     btnSubtabBooktest.classList.toggle("hidden", !lesson.bookTest);
     buildBookTest();
-    // YCT 1-6 không còn dạng ⑥ "Đề thi mô phỏng" trong tab Luyện tập — ẩn nút
+    // YCT 1-2 không có dạng "Bài tập tổng hợp" trong tab Luyện tập — ẩn nút
     // (khung #subpanel-mock vẫn giữ nguyên vì HSK 3.0 và Test học phần còn dùng).
-    btnSubtabMock.classList.toggle("hidden", lesson.program === "yct");
+    btnSubtabMock.classList.toggle("hidden", lesson.program === "yct" && !mockForRead);
     btnSubtabWordbank.classList.toggle("hidden", !lesson.wordBank);
     buildWordBank();
     switchListenSubtab("fill");
@@ -25174,6 +25176,8 @@ const LESSONS = [
   // quyết định hiện bài tập hay hiện màn hình rỗng.
   // Bài đã thay "Nghe hiểu" bằng "Test" theo sách → nút "Nghe hiểu" bị ẩn (dùng chung cho enterLesson và Dashboard).
   function lessonHidesListen(lesson) { return !!lesson && (/^yct[23]-\d+$/.test(lesson.id || "") || !!lesson.bookTest); }
+  // YCT 3-6: bỏ "Nghe đọc", thay bằng "Bài tập tổng hợp" (lesson.mockExam). Bài ôn tập gộp (id "review-…") giữ như cũ.
+  function lessonMockReplacesRead(lesson) { return !!lesson && lesson.program === "yct" && /^YCT [3-6]$/.test(lesson.level || "") && !/^review-/.test(lesson.id || ""); }
   function lessonApplicableParts(lesson) {
     if (lesson && lesson.isTest) return ["mockexam"]; // Test học phần chỉ có 1 phần làm bài
     var parts = [];
@@ -25186,8 +25190,8 @@ const LESSONS = [
       });
       if (vids.length > 0) parts.push("video");
     }
-    if (sentCount >= 2) parts.push("readlisten"); // Nghe đọc: cả YCT và HSK 3.0
-    if (lesson && lesson.program !== "yct" && Array.isArray(lesson.mockExam) && lesson.mockExam.length > 0) parts.push("mockexam");
+    if (sentCount >= 2 && !lessonMockReplacesRead(lesson)) parts.push("readlisten"); // Nghe đọc: YCT 1-2 và HSK 3.0
+    if (lesson && (lesson.program !== "yct" || lessonMockReplacesRead(lesson)) && Array.isArray(lesson.mockExam) && lesson.mockExam.length > 0) parts.push("mockexam");
     if (lesson && lesson.wordBank) parts.push("wordbank");
     if (lesson && lesson.bookTest) parts.push("booktest");
     return parts;
@@ -26087,8 +26091,8 @@ const LESSONS = [
     // HSK 3.0 không dùng Dạng 4 "Trắc nghiệm Video" (xem enterLesson()) nên
     // không hiện tab sửa video cho các bài thuộc chương trình này.
     const showVideoTab = lesson.program !== "hsk3" && lesson.program !== "hsk2";
-    // YCT 1-6 không còn Dạng 6 "Đề thi mô phỏng" (đã ẩn ở tab Luyện tập của học sinh) nên ẩn luôn tab soạn đề.
-    const showMockTab = lesson.program !== "yct";
+    // YCT 1-2 không có "Bài tập tổng hợp" ở tab Luyện tập của học sinh nên ẩn luôn tab soạn đề.
+    const showMockTab = lesson.program !== "yct" || lessonMockReplacesRead(lesson);
     editor.innerHTML =
       '<h4 class="text-sm font-extrabold mb-1"><span class="font-hanzi" style="color:var(--jade);">' + lessonDisplayTitle(lesson) + "</span></h4>" +
       '<div class="flex flex-wrap gap-4 border-b mb-4" style="border-color:var(--border);" id="ledit-tabs">' +
