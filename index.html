@@ -25801,6 +25801,7 @@ const LESSONS = [
       elTeacherGateError.classList.remove("hidden");
       return;
     }
+    formTeacherGate.reset(); // xoá mật khẩu khỏi ô nhập ngay sau khi mở khoá đúng
     elTeacherGateOverlay.classList.add("hidden");
     openTeacherPanel();
   });
