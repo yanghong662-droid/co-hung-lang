@@ -15722,8 +15722,63 @@ const LESSONS = [
   // không chỉ trên máy học sinh đang dùng. Chỉ chạy khi đã đăng nhập và
   // Firebase đã sẵn sàng; lỗi mạng/quyền bị bỏ qua êm để không ảnh hưởng
   // tới trải nghiệm làm bài (điểm vẫn luôn được lưu ở localStorage trước).
+  // ----- Điểm CHƯA GỬI ĐƯỢC lên hệ thống (bị thoát tài khoản / mất mạng lúc nộp) -----
+  // Giữ trong trình duyệt kèm email của em đang làm bài; khi đúng email đó đăng nhập lại
+  // trên máy này thì tự gửi lên (flushPendingScores), gửi xong mới xoá.
+  const PENDING_SCORES_KEY = "cohunglang:pendingScores";
+  let lastUserEmail = ""; // email đăng nhập gần nhất kể từ khi mở trang (giữ lại cả khi bị thoát)
+  function queuePendingScore(email, lessonId, record) {
+    const all = loadJSON(PENDING_SCORES_KEY, {}), stamp = Date.now() + "_" + Math.random();
+    all[email + "|" + lessonId] = { email: email, lessonId: lessonId, record: record, stamp: stamp };
+    saveJSON(PENDING_SCORES_KEY, all);
+    return stamp;
+  }
+  function clearPendingScore(email, lessonId, stamp) {
+    const all = loadJSON(PENDING_SCORES_KEY, {}), k = email + "|" + lessonId;
+    if (all[k] && all[k].stamp === stamp) { delete all[k]; saveJSON(PENDING_SCORES_KEY, all); }
+  }
+  // Gộp 2 bản ghi điểm: lấy lần làm mới hơn, giữ điểm cao nhất và số lần làm lớn hơn.
+  function mergeScoreRecords(a, b) {
+    const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+    if (!isObj(a)) return b;
+    if (!isObj(b)) return a;
+    const bNewer = String(b.lastAttemptAt || "") >= String(a.lastAttemptAt || "");
+    const oldR = bNewer ? a : b, newR = bNewer ? b : a;
+    const out = Object.assign({}, oldR, newR);
+    Object.keys(out).forEach((k) => { if (isObj(a[k]) && isObj(b[k])) out[k] = mergeScoreRecords(a[k], b[k]); });
+    ["bestScore", "attempts"].forEach((k) => {
+      const v = [a[k], b[k]].filter((x) => typeof x === "number" && isFinite(x));
+      if (v.length) out[k] = Math.max.apply(null, v);
+    });
+    return out;
+  }
+  function flushPendingScores(user) {
+    if (!fbReady() || !user || !user.email) return Promise.resolve();
+    const email = user.email.toLowerCase(), all = loadJSON(PENDING_SCORES_KEY, {});
+    const mine = Object.keys(all).map((k) => all[k]).filter((x) => x && x.email === email);
+    if (!mine.length) return Promise.resolve();
+    const ref = window.__fbDb.collection(SCORES_COLLECTION).doc(email);
+    return ref.get().then((doc) => {
+      const data = doc.exists ? doc.data() || {} : {}, payload = { _email: user.email };
+      mine.forEach((x) => { payload[x.lessonId] = mergeScoreRecords(data[x.lessonId], x.record); });
+      return ref.set(payload, { merge: true });
+    }).then(() => {
+      mine.forEach((x) => clearPendingScore(email, x.lessonId, x.stamp));
+      console.log("[cohunglang] Đã gửi bù " + mine.length + " điểm chưa đồng bộ.");
+    }).catch((err) => console.warn("[cohunglang] Chưa gửi bù được điểm:", err && (err.code || err.message)));
+  }
+  // Bị thoát tài khoản giữa chừng → nhắc đăng nhập lại trước khi nộp. Trả về true nếu nộp luôn được.
+  function confirmLoggedInBeforeSubmit(retryFn) {
+    if (currentUser || !fbReady() || !lastUserEmail) return true;
+    if (!window.confirm("Bạn đã bị thoát tài khoản, điểm sẽ chưa gửi được cho cô.\n\n• Bấm OK: đăng nhập lại (" + lastUserEmail + ") rồi nộp bài. Bài đang làm vẫn được giữ.\n• Bấm HỦY: nộp luôn. Điểm lưu tạm trên máy này và tự gửi cho cô khi bạn đăng nhập lại.")) return true;
+    openAuthModal();
+    pendingAccessAction = retryFn;
+    return false;
+  }
+
   function syncScoreToCloud(lessonId, record) {
     if (!fbReady() || !currentUser || !currentUser.email) {
+      if (lastUserEmail) queuePendingScore(lastUserEmail, lessonId, record);
       // eslint-disable-next-line no-console
       console.warn("[cohunglang] Bỏ qua đồng bộ điểm lên Firestore vì:", {
         fbReady: fbReady(),
@@ -15736,7 +15791,9 @@ const LESSONS = [
     const emailKey = currentUser.email.toLowerCase();
     const payload = { _email: currentUser.email };
     payload[lessonId] = record;
+    const pendingStamp = queuePendingScore(emailKey, lessonId, record); // xoá ngay khi gửi thành công
     window.__fbDb.collection(SCORES_COLLECTION).doc(emailKey).set(payload, { merge: true }).then(() => {
+      clearPendingScore(emailKey, lessonId, pendingStamp);
       // eslint-disable-next-line no-console
       console.log("[cohunglang] Đã đồng bộ điểm lên Firestore:", emailKey, lessonId, record);
     }).catch((err) => {
@@ -24773,7 +24830,7 @@ const LESSONS = [
   function mockProgressKey() {
     if (!state.lesson || !state.lesson.id) return null;
     let who = "guest";
-    try { if (currentUser && currentUser.email) who = currentUser.email.toLowerCase(); } catch (e) {}
+    try { if (currentUser && currentUser.email) who = currentUser.email.toLowerCase(); else if (lastUserEmail) who = lastUserEmail; } catch (e) {} // bị thoát giữa chừng → vẫn lưu nháp theo đúng tài khoản
     return MOCK_PROGRESS_PREFIX + who + "__" + state.lesson.id;
   }
   function saveMockProgress() {
@@ -25489,6 +25546,8 @@ const LESSONS = [
     const _items = state.lesson.mockExam || [];
     const emptyEssay = _items.some((q, i) => q.kind === "essay" && !String(mockState.answers[i] || "").trim());
     if (emptyEssay && !window.confirm("Bạn chưa viết xong phần 书写 (viết bài). Vẫn nộp bài?")) return;
+    const _lessonAtSubmit = state.lesson;
+    if (!confirmLoggedInBeforeSubmit(() => { if (state.lesson === _lessonAtSubmit && !mockProgressSubmitted) gradeAndShowMockResult(); })) return;
     gradeAndShowMockResult();
   });
   btnMockRestart.addEventListener("click", () => { clearMockProgress(); clearMockTimer(); buildMockExam(); });
@@ -28488,6 +28547,13 @@ const LESSONS = [
     // 17/11/2026: hsk3-28 (HSK2 Bài 13) Bài tập tổng hợp — đáp án 听力 câu 5–10 ghi nhầm; em đúng cả 6 câu (+6/30 câu).
     { id: "_fix_20261117_hsk3_28", name: "Phùng Khánh Diệp", lessonId: "hsk3-28", part: "mockexam", from: 77, to: 97 },
   ];
+  /* Điểm cô KHÔI PHỤC theo ảnh học sinh gửi (bài đã nộp nhưng điểm không lên hệ thống).
+     Dashboard hiện ngay; ghi hẳn vào hồ sơ khi học sinh đăng nhập lần tới. Không hạ điểm cao hơn đã có. */
+  const SCORE_RESTORES = [
+    // 29/12/2026: Test học phần YCT 1 — nộp lúc bị thoát tài khoản, ảnh chụp 20:28: 32/35 câu, 15:50.
+    { id: "_restore_20261229_test_yct1", name: "Lê Hữu Bảo Nam", lessonId: "__test__yct__YCT 1",
+      record: { mockexam: { bestScore: 91, lastScore: 91, attempts: 1, lastAttemptAt: "2026-12-29T13:28:00.000Z", lastDurationMs: 950000, progress: null } } },
+  ];
   // part (tuỳ chọn): phần điểm nằm trong bài, vd "mockexam" = Bài tập tổng hợp; không ghi = điểm trắc nghiệm của bài.
   function fixScoreRec(rec, f) {
     rec = Object.assign({}, rec || {});
@@ -28509,6 +28575,13 @@ const LESSONS = [
           row.record = fixScoreRec(row.record, f);
         });
       });
+      SCORE_RESTORES.forEach((f) => {
+        const em = Object.keys(permMap || {}).find((k) => norm(permMap[k] && permMap[k].name) === norm(f.name));
+        if (!em || !rows) return;
+        const row = rows.find((r) => norm(r.email) === norm(em) && r.lessonId === f.lessonId);
+        if (row) row.record = mergeScoreRecords(row.record, f.record);
+        else rows.push({ email: em, lessonId: f.lessonId, record: f.record });
+      });
     } catch (e) { /* bỏ qua */ }
   }
   function applyQuizScoreFixes(user) {
@@ -28517,7 +28590,8 @@ const LESSONS = [
       const email = user.email.toLowerCase();
       const myName = String((currentPermissions && currentPermissions.name) || "").trim().toLowerCase().normalize("NFC");
       const mine = QUIZ_SCORE_FIXES.filter((f) => (f.email && f.email.toLowerCase() === email) || (f.name && myName && f.name.trim().toLowerCase().normalize("NFC") === myName));
-      if (!mine.length) return;
+      const restores = SCORE_RESTORES.filter((f) => myName && f.name.trim().toLowerCase().normalize("NFC") === myName);
+      if (!mine.length && !restores.length) return;
       const ref = window.__fbDb.collection(SCORES_COLLECTION).doc(email);
       ref.get().then((doc) => {
         const data = doc.exists ? doc.data() || {} : {};
@@ -28528,6 +28602,12 @@ const LESSONS = [
           if (data[f.id]) return;
           upd[f.id] = true; any = true;
           const rec = fixScoreRec(data[f.lessonId] || local[f.lessonId], f);
+          upd[f.lessonId] = rec; local[f.lessonId] = rec;
+        });
+        restores.forEach((f) => {
+          if (data[f.id]) return;
+          upd[f.id] = true; any = true;
+          const rec = mergeScoreRecords(data[f.lessonId], f.record);
           upd[f.lessonId] = rec; local[f.lessonId] = rec;
         });
         if (!any) return;
@@ -28547,6 +28627,8 @@ const LESSONS = [
     window.__fbAuth.onAuthStateChanged((user) => {
       currentUser = user;
       if (user) {
+        if (user.email) lastUserEmail = user.email.toLowerCase();
+        setTimeout(() => { if (currentUser === user) flushPendingScores(user); }, 3000); // sau applyScoreRepairs
         applyScoreRepairs(user);
         loadCurrentPermissions().then(() => {
           applyQuizScoreFixes(user);
