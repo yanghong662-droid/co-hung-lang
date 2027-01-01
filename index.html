@@ -3,7 +3,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+SC:wght@500;700;900&family=Baloo+2:wght@600;800&family=Zhi+Mang+Xing&display=swap">
 
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -166,6 +166,18 @@
   }
   h1, h2, h3, .hanzi-display { text-wrap: balance; }
   .font-hanzi { font-family: "Noto Serif SC", "Songti SC", serif; }
+  /* Trang chủ: chữ thư pháp dọc + tên lớp */
+  .hero-left { display:flex; align-items:center; gap:clamp(18px,3.2vw,40px); align-self:start; margin-top:10px; }
+  .hero-hanzi { writing-mode:vertical-rl; flex-shrink:0; white-space:nowrap; font-family:"Zhi Mang Xing","Kaiti SC","KaiTi",cursive; font-size:clamp(56px,6.3vw,82px); line-height:1; letter-spacing:-0.02em; color:var(--accent-strong); padding-right:clamp(12px,2vw,24px); border-right:2px solid var(--accent-soft); }
+  .hero-hanzi span + span { margin-top:0.2em; display:inline-block; }
+  .hero-text { min-width:0; }
+  .hero-text h1 { margin:0; font-family:"Baloo 2","Be Vietnam Pro",sans-serif; }
+  .hero-l1, .hero-l2 { display:block; white-space:nowrap; }
+  .hero-l1 { font-weight:600; font-size:clamp(25px,2.6vw,34px); line-height:1.2; color:var(--accent-strong); }
+  .hero-l2 { font-weight:800; font-size:clamp(40px,4.7vw,61px); line-height:1.15; letter-spacing:-0.01em; color:var(--jade); }
+  .hero-slogan { display:inline-block; margin-top:10px; padding:8px 16px; border-radius:14px; background:var(--accent-soft); color:var(--accent-strong); font-family:"Baloo 2","Be Vietnam Pro",sans-serif; font-weight:600; font-size:clamp(16px,1.5vw,19px); line-height:1.35; }
+  .hero-slogan span { white-space:nowrap; }
+  @media (max-width:359px) { .hero-hanzi { font-size:48px; } .hero-l2 { font-size:33px; } }
 
   .card-shadow { box-shadow: 0 1px 2px hsl(var(--shadow) / 0.06), 0 10px 24px -10px hsl(var(--shadow) / 0.22); }
   .card-shadow-lg { box-shadow: 0 2px 4px hsl(var(--shadow) / 0.08), 0 22px 44px -14px hsl(var(--shadow) / 0.30); }
@@ -668,17 +680,12 @@
     <!-- ============ TRANG CHỦ: HERO ============ -->
     <div id="view-home" class="py-10 sm:py-16">
       <div class="grid lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-        <!-- Cột trái -->
-        <div>
-          <span class="badge-pill" style="background:var(--accent-soft); color:var(--accent-strong); font-size:33px;">
-            <span class="font-hanzi">学中文，见世界</span>
-          </span>
-          <h1 class="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold mt-5 leading-tight" style="color:var(--jade);">
-            Tiếng Trung Cô Húng Láng
-          </h1>
-          <p class="text-base sm:text-lg font-semibold mt-4" style="color:var(--ink-soft);">
-            Đừng học tiếng Hán – Hãy dùng nó
-          </p>
+        <!-- Cột trái: chữ thư pháp dọc + tên lớp -->
+        <div class="hero-left">
+          <div class="hero-hanzi" lang="zh" aria-label="学中文，见世界"><span>学中文</span><span>见世界</span></div>
+          <div class="hero-text">
+          <h1><span class="hero-l1">Tiếng Trung</span> <span class="hero-l2">Cô Húng Láng</span></h1>
+          <p class="hero-slogan"><span>Đừng học tiếng Hán –</span> <span>Hãy dùng nó</span></p>
           <p class="text-sm sm:text-base mt-3 max-w-md" style="color:var(--ink-faint);">
             Lộ trình bài bản từ tiếng Trung thiếu nhi (YCT) đến luyện thi HSK 3.0, kèm chấm điểm tự động và theo dõi tiến độ cho từng học viên.
           </p>
@@ -687,7 +694,7 @@
               Khám phá lộ trình <i class="fa-solid fa-arrow-right ml-1"></i>
             </button>
           </div>
-        </div>
+        </div></div>
 
         <!-- Cột phải: Lộ trình học rõ ràng -->
         <div class="roadmap-card card-shadow-lg p-6 sm:p-7">
