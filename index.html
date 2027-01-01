@@ -27960,7 +27960,8 @@ const LESSONS = [
     const keys = words.slice().sort((a, b) => b.hanzi.length - a.hanzi.length).map((w) => w.ctx || w.hanzi.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")); // ctx: từ 1 chữ chỉ tô đúng chỗ trong bài
     const re = keys.length ? new RegExp(keys.join("|"), "g") : null;
     const mark = (zh) => re ? zh.replace(re, (m) => { const w = words[byHz[m]]; return '<span class="tc-nw" data-nw="' + byHz[m] + '" title="' + tcEsc(w.pinyin + " · " + w.meaning) + '">' + m + "</span>"; }) : zh;
-    const side = words.length ? '<aside class="tc-nw-side card-shadow-lg rounded-2xl mb-5" style="background:var(--surface);"><h3 class="font-extrabold text-base px-4 pt-4 pb-2" style="color:var(--jade);"><i class="fa-solid fa-language mr-1"></i>Từ mới (' + words.length + ')</h3><ol class="tc-nw-list">' +
+    const side = words.length ? '<aside class="tc-nw-side card-shadow-lg rounded-2xl mb-5" style="background:var(--surface);"><h3 class="font-extrabold text-base px-4 pt-4 pb-2" style="color:var(--jade);"><i class="fa-solid fa-language mr-1"></i>Từ mới (' + words.length + ')</h3>' +
+      (l.vocabAudio ? '<div class="px-4 pb-2"><audio controls preload="none" class="w-full" src="' + l.vocabAudio + '"></audio></div>' : "") + '<ol class="tc-nw-list">' +
       words.map((w, i) => '<li data-nw-item="' + i + '"><span class="tc-nw-hz font-hanzi">' + w.hanzi + '</span> <span class="tc-nw-py">' + w.pinyin + '</span><span class="tc-nw-type">' + w.type + '</span><span class="tc-nw-mean">' + w.meaning + "</span></li>").join("") + "</ol></aside>" : "";
     return { mark, side };
   }
@@ -27980,7 +27981,6 @@ const LESSONS = [
         '<p class="text-right text-sm font-hanzi" style="color:var(--ink-faint);">' + (l.source || "（选自《苦念北平》，作者：林海音）") + '</p>' +
         '<div class="mt-4 text-sm space-y-1" style="color:var(--ink-soft);">' + l.readingNotes.map((n) => "<p>• " + n + "</p>").join("") + "</div>") + rv.side + "</div>";
     } else if (tcTab === "vocab") {
-      if (l.vocabAudio) h += card('<p class="font-bold mb-2" style="color:var(--jade);"><i class="fa-solid fa-headphones mr-1"></i>Nghe cả bảng từ mới <span class="font-hanzi">生词</span></p><audio controls preload="none" class="w-full" src="' + l.vocabAudio + '"></audio>');
       h += '<div class="grid md:grid-cols-2 gap-4">' + l.vocab.map((w, i) => card(
         '<div class="flex items-baseline gap-3 flex-wrap"><span class="text-xs font-bold" style="color:var(--ink-faint);">' + (i + 1) + '</span><span class="font-hanzi text-3xl font-bold" style="color:var(--jade);">' + w.hanzi + "</span>" + tcSpeakBtn(w.hanzi) +
         '<span class="text-lg" style="color:var(--accent-strong);">' + w.pinyin + '</span><span class="text-xs px-2 py-0.5 rounded-full" style="background:var(--blue-soft); color:var(--jade);">' + w.type + "</span></div>" +
@@ -28009,6 +28009,7 @@ const LESSONS = [
       li.scrollIntoView({ block: "nearest", behavior: "smooth" });
       li.classList.remove("is-flash"); void li.offsetWidth; li.classList.add("is-flash");
     }));
+    body.querySelectorAll("audio").forEach((a) => a.addEventListener("play", () => body.querySelectorAll("audio").forEach((o) => { if (o !== a) o.pause(); })));
     const tv = document.getElementById("tc-toggle-vi");
     if (tv) tv.addEventListener("click", () => body.querySelectorAll(".tc-vi").forEach((p) => p.classList.toggle("hidden")));
     if (tcTab === "practice") { bindTcExercises(body); showTcGrades(l); }
